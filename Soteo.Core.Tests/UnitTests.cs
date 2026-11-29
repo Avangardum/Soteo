@@ -120,13 +120,13 @@ public sealed class UnitTests
         );
 
         const double buffValue = StatusAlternatingBetweenMoveSpeedAndAttackSpeedBuff.BuffValue;
-        _sut.GetStat(Stat.MoveSpeed).Should().Be(Stat.MoveSpeed.Default + buffValue);
-        _sut.GetStat(Stat.AttackSpeed).Should().Be(Stat.AttackSpeed.Default);
+        _sut.GetStat(Stat.MoveSpeed).Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default + buffValue);
+        _sut.GetStat(Stat.AttackSpeed).Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default);
 
         Ticker.Tick(_sut.Tick).WithDefaultInterval().ForAtLeast(1.5);
 
-        _sut.GetStat(Stat.MoveSpeed).Should().Be(Stat.MoveSpeed.Default);
-        _sut.GetStat(Stat.AttackSpeed).Should().Be(Stat.AttackSpeed.Default + buffValue);
+        _sut.GetStat(Stat.MoveSpeed).Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default);
+        _sut.GetStat(Stat.AttackSpeed).Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default + buffValue);
     }
 
     [Fact]
@@ -799,8 +799,8 @@ public sealed class UnitTests
     {
         _sut.AddStatus<StatusThatSetsMoveSpeedBelowMinAndAttackSpeedAboveMax>(double.PositiveInfinity, null);
 
-        _sut.GetStat(Stat.MoveSpeed).Should().Be(Stat.MoveSpeed.Min);
-        _sut.GetStat(Stat.AttackSpeed).Should().Be(Stat.AttackSpeed.Max);
+        _sut.GetStat(Stat.MoveSpeed).Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
+        _sut.GetStat(Stat.AttackSpeed).Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
     }
 
     [Fact]
@@ -808,8 +808,8 @@ public sealed class UnitTests
     {
         _sut.AddStatus<StatusThatCeilsMoveSpeedBelowMinAndFloorsAttackSpeedAboveMax>(double.PositiveInfinity, null);
 
-        _sut.GetStat(Stat.MoveSpeed).Should().Be(Stat.MoveSpeed.Min);
-        _sut.GetStat(Stat.AttackSpeed).Should().Be(Stat.AttackSpeed.Max);
+        _sut.GetStat(Stat.MoveSpeed).Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
+        _sut.GetStat(Stat.AttackSpeed).Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
     }
 
     [Fact]
@@ -1001,8 +1001,8 @@ public sealed class UnitTests
 
         public override IReadOnlyList<StatModifier> StatModifiers(StatusContext context) =>
         [
-            new(Stat.MoveSpeed, StatModifierKind.Set, Stat.MoveSpeed.Min - 5),
-            new(Stat.AttackSpeed, StatModifierKind.Set, Stat.AttackSpeed.Max + 5)
+            new(Stat.MoveSpeed, StatModifierKind.Set, Unit.DefaultStatBounds[Stat.MoveSpeed].Min - 5),
+            new(Stat.AttackSpeed, StatModifierKind.Set, Unit.DefaultStatBounds[Stat.AttackSpeed].Max + 5)
         ];
     }
 
@@ -1012,8 +1012,8 @@ public sealed class UnitTests
 
         public override IReadOnlyList<StatModifier> StatModifiers(StatusContext context) =>
         [
-            new(Stat.MoveSpeed, StatModifierKind.Ceil, Stat.MoveSpeed.Min - 5),
-            new(Stat.AttackSpeed, StatModifierKind.Floor, Stat.AttackSpeed.Max + 5)
+            new(Stat.MoveSpeed, StatModifierKind.Ceil, Unit.DefaultStatBounds[Stat.MoveSpeed].Min - 5),
+            new(Stat.AttackSpeed, StatModifierKind.Floor, Unit.DefaultStatBounds[Stat.AttackSpeed].Max + 5)
         ];
     }
 

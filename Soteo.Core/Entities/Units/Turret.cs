@@ -10,7 +10,16 @@ public sealed class Turret : Unit
         Guid id,
         IUnitNode node,
         Services services
-    ) : base(id, node, new Inventory(0), new EquipmentInventory(), services, new Ai())
+    ) : base
+    (
+        id,
+        node,
+        new Inventory(0),
+        new EquipmentInventory(),
+        services,
+        new Ai(),
+        statBoundsOverride: new Dictionary<Stat, StatBounds> { [Stat.MoveSpeed] = new(0) }
+    )
     {
         SetInnateSpecialAbility<RangedAttackAbility>(AbilitySlot.Attack);
     }

@@ -8,6 +8,24 @@ namespace Soteo.Core.Entities.Units;
 
 public abstract class Unit : Entity<IUnitNode>
 {
+    public static readonly IReadOnlyDictionary<Stat, StatBounds> DefaultStatBounds =
+        new Dictionary<Stat, StatBounds>
+        {
+            [Stat.MaxHealth] = new(0, 1000, 10_000),
+            [Stat.CurrentHealth] = new(0, 1000, 10_000),
+            [Stat.HealthRegen] = new(double.NegativeInfinity, 2, double.PositiveInfinity),
+            [Stat.ManaRegen] = new(double.NegativeInfinity, 2, double.PositiveInfinity),
+            [Stat.MaxMana] = new(0, 1000, 10_000),
+            [Stat.CurrentMana] = new(0, 1000, 10_000),
+            [Stat.MoveSpeed] = new(0.5, 5, 50),
+            [Stat.TurnSpeed] = new(36, 360, 3600),
+            [Stat.AttackDamage] = new(0, 50, double.PositiveInfinity),
+            [Stat.AttackSpeed] = new(0.1, 1, 10),
+            [Stat.AttackUseTimeFraction] = new(0, 0.5, 1),
+            [Stat.AttackRange] = new(1, 10, double.PositiveInfinity),
+            [Stat.AttackProjectileSpeed] = new(5, 50, 500)
+        }.AsReadOnly();
+
     private readonly Services _services;
     private readonly UnitAi? _ai;
 
@@ -22,6 +40,7 @@ public abstract class Unit : Entity<IUnitNode>
     private bool _allowAbilityPassiveStatusManipulation;
     private bool _isExecutingCommands;
     private bool _isMoving;
+    private readonly IReadOnlyDictionary<Stat, StatBounds> _statBounds;
 
     public bool IsDead { get; private set; }
     public Faction Faction { get; }
@@ -37,7 +56,8 @@ public abstract class Unit : Entity<IUnitNode>
         EquipmentInventory equipmentInventory,
         Services services,
         UnitAi? ai = null,
-        Guid? controllingPlayerId = null
+        Guid? controllingPlayerId = null,
+        IReadOnlyDictionary<Stat, StatBounds>? statBoundsOverride = null
     ) : base(id, node)
     {
         _services = services;
@@ -46,8 +66,10 @@ public abstract class Unit : Entity<IUnitNode>
         EquipmentInventory = equipmentInventory;
         _ai = ai;
 
+        _statBounds = statBoundsOverride != null ? DefaultStatBounds.With(statBoundsOverride) : DefaultStatBounds;
+
         foreach (Stat stat in Stat.All)
-            _stats[stat] = stat.Default;
+            _stats[stat] = _statBounds[stat].Default;
 
         Faction = Faction.FromId(id);
 
@@ -259,28 +281,28 @@ public abstract class Unit : Entity<IUnitNode>
             .ThenByDescending(it => it.Value)
             .FirstOrDefault();
         if (setModifier != null)
-            return Math.Clamp(setModifier.Value, stat.Min, stat.Max);
+            return Math.Clamp(setModifier.Value, _statBounds[stat].Min, _statBounds[stat].Max);
 
         List<StatModifier> floorModifiers = modifiers[StatModifierKind.Floor];
         List<StatModifier> ceilingModifiers = modifiers[StatModifierKind.Ceil];
         double maxFloor = floorModifiers
             .Select(it => it.Value)
             .OrderDescending()
-            .FirstOrDefault(stat.Min);
-        if (maxFloor > stat.Max)
-            maxFloor = stat.Max;
+            .FirstOrDefault(_statBounds[stat].Min);
+        if (maxFloor > _statBounds[stat].Max)
+            maxFloor = _statBounds[stat].Max;
         double minCeiling = ceilingModifiers
             .Select(it => it.Value)
             .Order()
-            .FirstOrDefault(stat.Max);
-        if (minCeiling < stat.Min)
-            minCeiling = stat.Min;
+            .FirstOrDefault(_statBounds[stat].Max);
+        if (minCeiling < _statBounds[stat].Min)
+            minCeiling = _statBounds[stat].Min;
         if (maxFloor > minCeiling)
             return ResolveNonOverlappingStatLimits(floorModifiers, ceilingModifiers);
 
         double addTotal = modifiers[StatModifierKind.Add].Sum(it => it.Value);
         double multiplyTotal = modifiers[StatModifierKind.Multiply].Product(it => it.Value);
-        return Math.Clamp((stat.Default + addTotal) * multiplyTotal, maxFloor, minCeiling);
+        return Math.Clamp((_statBounds[stat].Default + addTotal) * multiplyTotal, maxFloor, minCeiling);
     }
 
     private double ResolveNonOverlappingStatLimits
