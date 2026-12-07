@@ -3,6 +3,7 @@ using Soteo.Core.Snapshots;
 
 namespace Soteo.Core.Entities.Units;
 
+[SpriteFramesPath("PlayerCharacter")]
 public sealed class Dude : Unit
 {
     public Dude

@@ -1,5 +1,6 @@
 namespace Soteo.Core.Entities.Units;
 
+[SpriteFramesPath("PlayerCharacter")]
 public sealed class PlayerCharacter : Unit
 {
     public PlayerCharacter

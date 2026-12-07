@@ -4,6 +4,7 @@ namespace Soteo.Core.Deltas;
 
 public sealed record UnitPuppetDelta : EntityDelta
 {
+    public required Delta<Type> Type { get; init; }
     public required Delta<bool> IsDead { get; init; }
     public required Delta<bool> IsMoving { get; init; }
     public required DictionaryDelta<Stat, double> Stats { get; init; }
@@ -18,9 +19,18 @@ public sealed record UnitPuppetDelta : EntityDelta
     {
         get
         {
-            return base.HasChanged || IsDead.HasChanged || IsMoving.HasChanged || Stats.HasChanged ||
-                AbilitySlotStates.HasChanged || AbilityUseProgress.HasChanged || StatusContexts.HasChanged ||
-                Inventory.HasChanged || ControllingPlayerIds.HasChanged || EquipmentInventory.HasChanged;
+            return
+                base.HasChanged ||
+                Type.HasChanged ||
+                IsDead.HasChanged ||
+                IsMoving.HasChanged ||
+                Stats.HasChanged ||
+                AbilitySlotStates.HasChanged ||
+                AbilityUseProgress.HasChanged ||
+                StatusContexts.HasChanged ||
+                Inventory.HasChanged ||
+                ControllingPlayerIds.HasChanged ||
+                EquipmentInventory.HasChanged;
         }
     }
 }

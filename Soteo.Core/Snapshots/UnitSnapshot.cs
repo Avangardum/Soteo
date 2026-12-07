@@ -26,6 +26,7 @@ public sealed record UnitSnapshot : EntitySnapshot<UnitSnapshot>
             IsRemoved = IsRemoved,
             Position = Position,
             Azimuth = Azimuth,
+            Type = Type,
             IsDead = IsDead,
             IsMoving = IsMoving,
             Stats = Stats,
