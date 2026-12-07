@@ -487,6 +487,7 @@ public class SerializationHelper(ITypeLocator typeLocator)
         SerializeEnum(EntityKind.UnitPuppet, stream);
         SerializeBaseEntitySnapshot(unitPuppet, stream);
         SerializeBool(unitPuppet.IsDead, stream);
+        SerializeUnitType(unitPuppet.Type, stream);
         SerializeBool(unitPuppet.IsMoving, stream);
         SerializeDictionary(unitPuppet.Stats, SerializeEnum, SerializeDouble, stream);
         SerializeDictionary(unitPuppet.AbilitySlotStates, SerializeAbilitySlot, SerializeAbilitySlotState, stream);
@@ -506,6 +507,7 @@ public class SerializationHelper(ITypeLocator typeLocator)
             Position = DeserializeVector2(stream),
             Azimuth = DeserializeDouble(stream),
             IsDead = DeserializeBool(stream),
+            Type = DeserializeUnitType(stream),
             IsMoving = DeserializeBool(stream),
             Stats = DeserializeDictionary(DeserializeEnum<Stat>, DeserializeDouble, stream),
             AbilitySlotStates =

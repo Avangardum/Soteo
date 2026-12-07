@@ -68,6 +68,7 @@ public sealed class ShardDeltaPacketSerializer(SerializationHelper s) :
         s.SerializeEnum(EntityKind.UnitPuppet, stream);
         SerializeBaseEntityDelta(delta, stream);
         SerializeDelta(delta.IsDead, s.SerializeBool, stream);
+        SerializeDelta(delta.Type, s.SerializeUnitType, stream);
         SerializeDelta(delta.IsMoving, s.SerializeBool, stream);
         SerializeDictionaryDelta(delta.Stats, s.SerializeEnum, s.SerializeDouble, stream);
         SerializeDictionaryDelta(delta.AbilitySlotStates, s.SerializeAbilitySlot, s.SerializeAbilitySlotState, stream);
@@ -86,6 +87,7 @@ public sealed class ShardDeltaPacketSerializer(SerializationHelper s) :
             Position = DeserializeDelta(s.DeserializeVector2, stream),
             Azimuth = DeserializeDelta(s.DeserializeDouble, stream),
             IsDead = DeserializeDelta(s.DeserializeBool, stream),
+            Type = DeserializeDelta(s.DeserializeUnitType, stream),
             IsMoving = DeserializeDelta(s.DeserializeBool, stream),
             Stats = DeserializeDictionaryDelta(s.DeserializeEnum<Stat>, s.DeserializeDouble, stream),
             AbilitySlotStates =
