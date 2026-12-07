@@ -153,10 +153,9 @@ public sealed class EntityManager : IEntityManager, IEntitySnapshotManager, IDis
             // because deltas are only used for puppet entities that don't reference other entities.
             entity.Required().ApplyDelta(entityDelta, isNew ? 1 : lerpWeight);
         }
+
         foreach (Guid id in delta.Entities.RemovedKeys)
-        {
             _entities.GetValueOrDefault(id)?.Remove();
-        }
     }
 
     // todo OCP violation: adding unit types requires updating EntityManager
@@ -185,6 +184,7 @@ public sealed class EntityManager : IEntityManager, IEntitySnapshotManager, IDis
                 new UnitPuppet
                 (
                     s.Id,
+                    s.Type,
                     AddNode<IUnitPuppetNode>(s.Id),
                     _camera.Required
                 )
@@ -204,6 +204,7 @@ public sealed class EntityManager : IEntityManager, IEntitySnapshotManager, IDis
                 new UnitPuppet
                 (
                     d.Id,
+                    d.Type.NewValue,
                     AddNode<IUnitPuppetNode>(d.Id),
                     _camera.Required
                 )

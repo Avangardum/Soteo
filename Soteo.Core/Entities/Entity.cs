@@ -50,7 +50,7 @@ public abstract class Entity<TNode> : Entity where TNode : class, IEntityNode
 {
     protected TNode? Node { get; private set; }
 
-    internal Entity(Guid id, TNode node) : base(id)
+    protected Entity(Guid id, TNode node) : base(id)
     {
         Node = node;
         node.Entity = this;

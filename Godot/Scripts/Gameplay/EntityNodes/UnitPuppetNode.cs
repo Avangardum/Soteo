@@ -1,3 +1,4 @@
+using System.Reflection;
 using Soteo.Core;
 using Soteo.Core.Entities;
 using Soteo.Core.Entities.Units;
@@ -6,6 +7,8 @@ namespace Soteo.Main.Gameplay.EntityNodes;
 
 public sealed partial class UnitPuppetNode : Node2D, IDeferredRemovalEntityNode, IUnitPuppetNode
 {
+    private static readonly Dictionary<Type, SpriteFrames> SpriteFramesByType = [];
+
     private double? _removalCountdown;
     private TaskCompletionSource _waitUntilCanRemoveSource = new();
 
@@ -17,6 +20,7 @@ public sealed partial class UnitPuppetNode : Node2D, IDeferredRemovalEntityNode,
     // it for pixel perfect rendering. See NodeHelper for details.
     [Export] private bool _halfPixelXVisualOffset;
     [Export] private bool _halfPixelYVisualOffset;
+    // todo these settings can't be configured by unit type
 
     public bool HalfPixelXVisualOffset => _halfPixelXVisualOffset;
     public bool HalfPixelYVisualOffset => _halfPixelYVisualOffset;
@@ -30,22 +34,43 @@ public sealed partial class UnitPuppetNode : Node2D, IDeferredRemovalEntityNode,
             field = value;
 
             if (value != null)
-                OnAttached();
+            {
+                // Attachment happens during entity construction. To ensure that OnAttached operates on a fully
+                // constructed entity, it's deferred.
+                Callable.From(() => OnAttached(value)).CallDeferred();
+            }
             else
+            {
                 OnDetached();
+            }
         }
     }
 
-    private void OnAttached()
+    private void OnAttached(UnitPuppet unitPuppet)
     {
         _removalCountdown = null;
         _waitUntilCanRemoveSource = new TaskCompletionSource();
         _azimuthIndicator.Visible = true;
+
+        _sprite.SpriteFrames = LoadSpriteFrames(unitPuppet.Type);
+        _sprite.Play();
     }
 
     private void OnDetached()
     {
         _removalCountdown = 5;
+    }
+
+    private SpriteFrames LoadSpriteFrames(Type unitType)
+    {
+        if (SpriteFramesByType.TryGetValue(unitType, out SpriteFrames? cached)) return cached;
+
+        SpriteFramesPathAttribute attribute = unitType.GetCustomAttribute<SpriteFramesPathAttribute>() ??
+            throw new InvalidOperationException($"{unitType} is missing [SpriteFramesPath]");
+        string path = $"res://SpriteFrames/{attribute.Path}.tres";
+        SpriteFrames spriteFrames = ResourceLoader.Load<SpriteFrames>(path);
+        SpriteFramesByType[unitType] = spriteFrames;
+        return spriteFrames;
     }
 
     public Entity? Entity
@@ -64,8 +89,6 @@ public sealed partial class UnitPuppetNode : Node2D, IDeferredRemovalEntityNode,
     {
         _sprite = GetNode<AnimatedSprite2D>("AnimatedSprite2D");
         _azimuthIndicator = GetNode<AzimuthIndicator>("AzimuthIndicator");
-
-        _sprite.Play();
     }
 
     public override void _Process(double delta)

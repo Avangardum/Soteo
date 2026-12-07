@@ -26,15 +26,24 @@ public sealed class UnitPuppet : Entity<IUnitPuppetNode>
 
     public IReadOnlyList<Guid> ControllingPlayerIds => _controllingPlayerIds;
 
+    /// <summary>
+    /// Type of the non-puppet unit that this puppet represents.
+    /// </summary>
+    public Type Type { get; }
+
     public UnitPuppet
     (
         Guid id,
+        Type type,
         IUnitPuppetNode node,
         ICamera camera
     ) : base(id, node)
     {
-        _camera = camera;
+        Type = type;
+
         Faction = Faction.FromId(id);
+
+        _camera = camera;
         camera.ZoomChanged += OnZoomChanged;
     }
 
@@ -97,6 +106,8 @@ public sealed class UnitPuppet : Entity<IUnitPuppetNode>
         base.ReplicateSnapshot(snapshot, replicateEntityReference);
         var s = (UnitPuppetSnapshot)snapshot;
         IsDead = s.IsDead;
+        if (s.Type != Type)
+            throw new InvalidOperationException("Unit type should not change.");
         _isMoving = s.IsMoving;
         StatsInternal = s.Stats.ToDictionary();
         AbilitySlotStatesInternal = s.AbilitySlotStates.ToDictionary();
@@ -118,6 +129,8 @@ public sealed class UnitPuppet : Entity<IUnitPuppetNode>
         var d = (UnitPuppetDelta)delta;
         if (d.IsDead.HasChanged)
             IsDead = d.IsDead.NewValue;
+        if (d.Type.HasChanged && d.Type.NewValue != Type)
+            throw new InvalidOperationException("Unit type should not change.");
         if (d.IsMoving.HasChanged)
             _isMoving = d.IsMoving.NewValue;
         d.Stats.MutateDictionary(StatsInternal);
