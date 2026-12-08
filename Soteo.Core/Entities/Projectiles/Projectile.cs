@@ -81,7 +81,7 @@ public sealed class Projectile : Entity
     public override void Tick(double delta)
     {
         if (_isSnapshotReplicationPendingToFinishInit)
-            throw new InvalidOperationException("Snapshot replication is pending to finish initialization");
+            throw new InvalidOperationException("Snapshot replication is pending to finish initialization.");
 
         if (_didHit)
         {
@@ -91,7 +91,7 @@ public sealed class Projectile : Entity
 
         Vector2 directionToTarget = _target.Position - Position;
         double movementLength = _speed * delta;
-        if (movementLength * movementLength < directionToTarget.LengthSquared())
+        if (movementLength < directionToTarget.Length())
         {
             Position += Vector2.Normalize(directionToTarget) * movementLength;
         }
@@ -99,11 +99,11 @@ public sealed class Projectile : Entity
         {
             _didHit = true;
             _abilityContext.Ability.OnProjectileHit(_abilityContext);
-            // Update position for the last time and defer removing the entity to the next frame so that clients receive
-            // a snapshot where the projectile reaches the target, to prevent it from visually disappearing near the
-            // target. If targeting a unit, offset it 1 pixel up so that when coming from above it doesn't flicker for 1
-            // frame in front of the target.
-            Position = _target is Unit ? _target.Position - Vector2.UnitY : _target.Position;
+            // Update position for the last time and defer removing the projectile to the next frame so that clients
+            // receive a snapshot where the projectile reaches the target, to prevent it from visually disappearing near
+            // the target. If targeting a unit, offset it 1 pixel up so that when coming from above it doesn't flicker
+            // for 1 frame in front of the target.
+            Position = _target is Unit ? _target.Position - Vector2.UnitY / Const.PixelsInMeter : _target.Position;
         }
     }
 }
