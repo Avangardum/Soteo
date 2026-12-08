@@ -8,5 +8,6 @@ public sealed class BuildTurretAbility : Ability
     protected override void TakeEffectCore(AbilityContext context)
     {
         context.Services.EntityManager.SpawnTurret(context.Target.Position.Required());
+        context.ConsumeItem();
     }
 }

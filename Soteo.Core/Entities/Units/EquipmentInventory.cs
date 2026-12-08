@@ -22,7 +22,7 @@ public class EquipmentInventory : IReadOnlyDictionary<EquipmentSlot, ItemStack?>
 
     /// <summary>
     /// Put an item stack into a target slot, returning a remainder of the stack if it didn't fit,
-    /// or a stack it replaced
+    /// or a stack it replaced.
     /// </summary>
     public ItemStack? Put(EquipmentSlot slot, ItemStack stack)
     {
@@ -51,11 +51,27 @@ public class EquipmentInventory : IReadOnlyDictionary<EquipmentSlot, ItemStack?>
         long movedCount = Math.Min(existingStack.FreeSpace, stack.Count);
         _stacks[slot] = existingStack.WithCount(existingStack.Count + movedCount);
         Changed();
-        return stack.WithCount(stack.Count - movedCount);
+        return stack.WithCount(stack.Count - movedCount); // todo throws when stacks are fully merged
     }
 
+    /// <inheritdoc cref="Put"/>
     public ItemStack? Put<T>(EquipmentSlot slot, long count) where T : Item, new() =>
         Put(slot, ItemStack.Of<T>(count));
+
+    /// <summary>
+    /// Replace a stack in a given slot with the given stack, returning the replaced stack.
+    /// </summary>
+    public ItemStack? Swap(EquipmentSlot slot, ItemStack stack)
+    {
+        ItemStack? replaced = _stacks[slot];
+        _stacks[slot] = stack;
+        Changed();
+        return replaced;
+    }
+
+    /// <ineritdoc cref="Swap"/>
+    public ItemStack? Swap<T>(EquipmentSlot slot, long count) where T : Item, new() =>
+        Swap(slot, ItemStack.Of<T>(count));
 
     public ItemStack? Remove(EquipmentSlot slot)
     {

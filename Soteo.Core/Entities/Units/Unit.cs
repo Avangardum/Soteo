@@ -550,14 +550,25 @@ public abstract class Unit : Entity<IUnitNode>
     {
         AbilityContext context = progress.Context with { UserStatsAtTakeEffect = GetStats() };
         context.Ability.TakeEffect(context);
-        double cooldown = context.Ability.Cooldown(context);
-        _abilitySlotStates[progress.Slot] = _abilitySlotStates[progress.Slot] with
+
+        // TakeEffect can remove the ability or move it to a different slot, so we need to find
+        // that new slot instead of using potentially outdated progress.Slot.
+        AbilitySlot? slot = _abilitySlotStates
+            .Where(it => it.Value.Ability == context.Ability)
+            .Select(it => it.Key)
+            .SingleOrDefault();
+        if (slot != null)
         {
-            Cooldown = cooldown,
-            MaxCooldown = cooldown
-        };
+            double cooldown = context.Ability.Cooldown(context);
+            _abilitySlotStates[slot] = _abilitySlotStates[slot] with
+            {
+                Cooldown = cooldown,
+                MaxCooldown = cooldown
+            };
+        }
+
         AbilityUseProgress = null;
-        if (progress.Slot == command.Slot && !command.Repeat)
+        if (progress.Slot == command.Slot && !command.Repeat && _commands.Count > 0)
             _commands.Dequeue();
     }
 

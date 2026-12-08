@@ -939,6 +939,65 @@ public sealed class UnitTests
         context.Required().UserStatsAtTakeEffect[Stat.MaxMana].Should().Be(0);
     }
 
+    [Fact]
+    public void CallingConsumeItemFromInnateAbilityThrows()
+    {
+        _sut.AddInnateHotbarAbility<ConsumeItemAbility>();
+
+        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        _sut.Invoking(it => it.Tick(Const.TickInterval)).Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void CallingConsumeItemFromAbilityOfStackOfManyItemsDecrementsStackCount()
+    {
+        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 5);
+
+        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        _sut.Tick(Const.TickInterval);
+
+        _sut.EquipmentInventory[EquipmentSlot.Potion].Required().Count.Should().Be(4);
+    }
+
+    [Fact]
+    public void CallingConsumeItemFromAbilityOfStackOfSingleItemRemovesStack()
+    {
+        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
+
+        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        _sut.Tick(Const.TickInterval);
+
+        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
+    }
+
+    [Fact]
+    public void CallingConsumeItemTwiceThrows()
+    {
+        _sut.EquipmentInventory.Put<ConsumeItemTwicePotion>(EquipmentSlot.Potion, 5);
+
+        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        _sut.Invoking(it => it.Tick(Const.TickInterval)).Should().Throw<InvalidOperationException>();
+    }
+
+    [Fact]
+    public void CallingConsumeItemDuringValidationThrows()
+    {
+        _sut.EquipmentInventory.Put<ConsumeItemDuringValidationPotion>(EquipmentSlot.Potion, 5);
+
+        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        _sut.Invoking(it => it.Tick(Const.TickInterval)).Should().Throw<InvalidOperationException>();
+        ConsumeItemDuringValidationAbility.DidValidationPass.Should().BeFalse();
+    }
+
+    [Fact]
+    public void CallingConsumeItemFromStatusTickThrows()
+    {
+        _sut.EquipmentInventory.Put<ConsumeItemOnStatusTickPotion>(EquipmentSlot.Potion, 5);
+        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        _sut.Invoking(it => Ticker.Tick(it.Tick).WithDefaultInterval().ForAtLeast(1))
+            .Should().Throw<InvalidOperationException>();
+    }
+
     private class SpyAbility : Ability
     {
         public event Action<AbilityContext> Used = delegate { };
@@ -1060,16 +1119,87 @@ public sealed class UnitTests
         public override void Tick(StatusContext context, double delta) => context.Unit.Die();
     }
 
-    private sealed class TestPotion1 : Item
+    private abstract class TestPotion : Item
     {
         public override EquipmentSlot? EquippableTo => EquipmentSlot.Potion;
         public override long MaxStackCount => 10;
+
+        public override IReadOnlyList<Ability> HotbarAbilities => [Ability.Instance<ConsumeItemAbility>()];
     }
 
-    private sealed class TestPotion2 : Item
+    private sealed class ConsumeItemAbility : Ability
+    {
+        public override Targeting Targeting => Targeting.Nothing;
+        protected override void TakeEffectCore(AbilityContext context) => context.ConsumeItem();
+    }
+
+    private sealed class ConsumeItemTwiceAbility : Ability
+    {
+        public override Targeting Targeting => Targeting.Nothing;
+
+        protected override void TakeEffectCore(AbilityContext context)
+        {
+            context.ConsumeItem();
+            context.ConsumeItem();
+        }
+    }
+
+    private sealed class ConsumeItemDuringValidationAbility : Ability
+    {
+        public static bool DidValidationPass { get; private set; }
+
+        public override Targeting Targeting => Targeting.Nothing;
+
+        protected override AbilityValidationResult ValidateCore(AbilityContext context, AbilityValidationMode mode)
+        {
+            context.ConsumeItem();
+            DidValidationPass = true;
+            return AbilityValidationResult.Ok;
+        }
+    }
+
+    private sealed class TestPotion1 : TestPotion;
+
+    private sealed class TestPotion2 : TestPotion;
+
+    private sealed class ConsumeItemTwicePotion : Item
     {
         public override EquipmentSlot? EquippableTo => EquipmentSlot.Potion;
-        public override long MaxStackCount => 10;
+        public override IReadOnlyList<Ability> HotbarAbilities => [Ability.Instance<ConsumeItemTwiceAbility>()];
+    }
+
+    private sealed class ConsumeItemDuringValidationPotion : Item
+    {
+        public override EquipmentSlot? EquippableTo => EquipmentSlot.Potion;
+
+        public override IReadOnlyList<Ability> HotbarAbilities =>
+            [Ability.Instance<ConsumeItemDuringValidationAbility>()];
+    }
+
+    private sealed class ConsumeItemOnStatusTickPotion : Item
+    {
+        public override EquipmentSlot? EquippableTo => EquipmentSlot.Potion;
+
+        public override IReadOnlyList<Ability> HotbarAbilities =>
+            [Ability.Instance<ConsumeItemOnStatusTickAbility>()];
+    }
+
+    private sealed class ConsumeItemOnStatusTickAbility : Ability
+    {
+        public override Targeting Targeting => Targeting.Nothing;
+
+        protected override void TakeEffectCore(AbilityContext context)
+        {
+            context.User.AddStatus<ConsumeItemOnStatusTickStatus>(1, context);
+        }
+    }
+
+    private sealed class ConsumeItemOnStatusTickStatus : Status
+    {
+        public override DuplicateStatusResolution DuplicateResolution => DuplicateStatusResolution.Stack;
+
+        public override void Tick(StatusContext context, double delta) =>
+            context.SourceAbilityContext.Required().ConsumeItem();
     }
 
     private sealed class TestBoots : Item

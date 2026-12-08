@@ -9,3 +9,13 @@ public enum EquipmentSlot
     Feet,
     Potion
 }
+
+public static class EquipmentSlotExtensions
+{
+    private static readonly IReadOnlyList<EquipmentSlot> AllCore = Enum.GetValues<EquipmentSlot>().AsReadOnly();
+
+    extension(EquipmentSlot self)
+    {
+        public static IReadOnlyList<EquipmentSlot> All => AllCore;
+    }
+}
