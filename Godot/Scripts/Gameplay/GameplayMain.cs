@@ -125,7 +125,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddSingleton<IFrameStopwatch, FrameStopwatch>();
         services.AddSingleton<SerializationHelper, SerializationHelper>();
         var typeLocator = new TypeLocator(SoteoCoreAssembly.Value);
-        services.AddSingleton<ITypeLocator>(typeLocator);
+        services.AddSingleton(typeLocator);
         services.AddScoped<ShardNode>
         (
             _ => _newScopeShard ?? throw new InvalidOperationException("This scope doesn't have a shard")

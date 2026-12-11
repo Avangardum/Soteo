@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace Soteo.Core;
 
-public class TypeLocator : ITypeLocator
+public class TypeLocator
 {
     public static readonly TypeLocator Empty = new([], []);
 

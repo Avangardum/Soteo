@@ -7,7 +7,7 @@ public sealed class Localizer : ILocalizer
 {
     private readonly IReadOnlyDictionary<string, IPluralizer> _pluralizers;
 
-    public Localizer(ITypeLocator typeLocator)
+    public Localizer(TypeLocator typeLocator)
     {
         Dictionary<string, IPluralizer> pluralizers = [];
         foreach (IPluralizer pluralizer in typeLocator.InstanceSubclassesOf<IPluralizer>())

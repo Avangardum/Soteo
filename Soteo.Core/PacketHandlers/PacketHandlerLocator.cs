@@ -4,19 +4,19 @@ public static class PacketHandlerLocator<TAttribute> where TAttribute : Attribut
 {
     private static IReadOnlyDictionary<Type, Type>? _typesByPacketType;
 
-    public static Type? TypeFor(Type packetType, ITypeLocator typeLocator)
+    public static Type? TypeFor(Type packetType, TypeLocator typeLocator)
     {
         _typesByPacketType ??= InitTypesByPacketType(typeLocator);
         return _typesByPacketType.GetValueOrDefault(packetType);
     }
 
-    public static IReadOnlyList<Type> AllTypes(ITypeLocator typeLocator)
+    public static IReadOnlyList<Type> AllTypes(TypeLocator typeLocator)
     {
         _typesByPacketType ??= InitTypesByPacketType(typeLocator);
         return _typesByPacketType.Values.ToList().AsReadOnly();
     }
 
-    private static IReadOnlyDictionary<Type, Type> InitTypesByPacketType(ITypeLocator typeLocator)
+    private static IReadOnlyDictionary<Type, Type> InitTypesByPacketType(TypeLocator typeLocator)
     {
         return typeLocator
             .ConcreteSubclassesOf<IPacketHandler>(where: it => it.HasAttribute<TAttribute>())

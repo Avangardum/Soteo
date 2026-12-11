@@ -9,14 +9,14 @@ public static class ServiceProviderExtensions
         public IPacketHandler? GetPacketHandlerFor<THandlerAttribute>(Type packetType)
             where THandlerAttribute : Attribute
         {
-            var typeLocator = self.GetRequiredService<ITypeLocator>();
+            var typeLocator = self.GetRequiredService<TypeLocator>();
             return (IPacketHandler?)PacketHandlerLocator<THandlerAttribute>.TypeFor(packetType, typeLocator)
                 ?.PassTo(self.GetRequiredService);
         }
 
         public IPacketSerializer? GetPacketSerializerFor(Type packetType)
         {
-            var typeLocator = self.GetRequiredService<ITypeLocator>();
+            var typeLocator = self.GetRequiredService<TypeLocator>();
             return (IPacketSerializer?)PacketSerializer.TypeFor(packetType, typeLocator)
                 ?.PassTo(self.GetRequiredService);
         }

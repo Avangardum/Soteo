@@ -8,19 +8,19 @@ public abstract class PacketSerializer
     protected static readonly Stream SharedMemoryStream = new MemoryStream(10_000_000);
     protected static bool IsUsingSharedMemoryStream { get; set; }
 
-    public static Type? TypeFor(Type packetType, ITypeLocator typeLocator)
+    public static Type? TypeFor(Type packetType, TypeLocator typeLocator)
     {
         _typesByPacketType ??= InitTypesByPacketType(typeLocator);
         return _typesByPacketType.GetValueOrDefault(packetType);
     }
 
-    public static IReadOnlyList<Type> AllTypes(ITypeLocator typeLocator)
+    public static IReadOnlyList<Type> AllTypes(TypeLocator typeLocator)
     {
         _typesByPacketType ??= InitTypesByPacketType(typeLocator);
         return _typesByPacketType.Values.ToList().AsReadOnly();
     }
 
-    private static IReadOnlyDictionary<Type, Type> InitTypesByPacketType(ITypeLocator typeLocator)
+    private static IReadOnlyDictionary<Type, Type> InitTypesByPacketType(TypeLocator typeLocator)
     {
         IReadOnlyList<Type> locatedSerializerTypes = typeLocator.ConcreteSubclassesOf<IPacketSerializer>();
         return typeLocator

@@ -4,7 +4,7 @@ using Soteo.Core.Snapshots;
 
 namespace Soteo.Core.Serialization;
 
-public class SerializationHelper(ITypeLocator typeLocator)
+public class SerializationHelper(TypeLocator typeLocator)
 {
     private readonly IReadOnlyList<Type> _abilityTypes = typeLocator.ConcreteSubclassesOf<Ability>();
     private readonly IReadOnlyList<Type> _statusTypes = typeLocator.ConcreteSubclassesOf<Status>();

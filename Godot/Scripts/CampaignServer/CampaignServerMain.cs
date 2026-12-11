@@ -152,7 +152,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         services.AddAlias<IFromCampaignServerPacketSender, IFromCampaignServerCommunicator>();
         services.AddAlias<IConnectionNotifier, IFromCampaignServerCommunicator>();
         services.AddSingleton<SerializationHelper, SerializationHelper>();
-        services.AddSingleton<ITypeLocator>(new TypeLocator(SoteoCoreAssembly.Value));
+        services.AddSingleton(new TypeLocator(SoteoCoreAssembly.Value));
         services.AddSingleton<CampaignSnapshotManager>();
         services.AddAlias<ICampaignServerPersistencePacketReceiver, CampaignSnapshotManager>();
         services.AddSingleton
