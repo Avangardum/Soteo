@@ -19,10 +19,17 @@ config/icon="res://Textures/icon.png"
 [autoload]
 
 AsyncExceptionCollectorNode="*res://Scripts/AsyncExceptionCollectorNode.cs"
+UiScaler="*uid://bem80ikm07nlv"
 
 [debug]
 
 shapes/collision/shape_color=Color(1, 1, 0, 0.41960785)
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/stretch/scale_mode="integer"
 
 [dotnet]
 
