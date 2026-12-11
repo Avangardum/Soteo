@@ -375,6 +375,19 @@ public sealed class UnitTests
         _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(10));
     }
 
+    [Fact]
+    public void EquippingItemStackToEquipmentSlotOccupiedBySameItemFullyMergesStacksIfPossible()
+    {
+        _sut.Inventory.Put<TestPotion1>(0, 5);
+        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 3);
+
+        _sut.SetCommand(new EquipCommand(0));
+        _sut.Tick(Const.TickInterval);
+
+        _sut.Inventory[0].Should().Be(null);
+        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(8));
+    }
+
     [Theory]
     [InlineData(EquipmentSlot.Head)]
     [InlineData(EquipmentSlot.Potion)]

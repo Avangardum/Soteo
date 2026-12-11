@@ -51,7 +51,7 @@ public class EquipmentInventory : IReadOnlyDictionary<EquipmentSlot, ItemStack?>
         long movedCount = Math.Min(existingStack.FreeSpace, stack.Count);
         _stacks[slot] = existingStack.WithCount(existingStack.Count + movedCount);
         Changed();
-        return stack.WithCount(stack.Count - movedCount); // todo throws when stacks are fully merged
+        return movedCount == stack.Count ? null : stack.WithCount(stack.Count - movedCount);
     }
 
     /// <inheritdoc cref="Put"/>
