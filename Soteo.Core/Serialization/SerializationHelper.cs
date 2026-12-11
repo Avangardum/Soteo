@@ -494,7 +494,7 @@ public class SerializationHelper(TypeLocator typeLocator)
         SerializeNullableClass(unitPuppet.AbilityUseProgress, SerializeAbilityUseProgressSnapshot, stream);
         SerializeIndexedDictionary(unitPuppet.StatusesContexts, SerializePuppetStatusContext, stream);
         SerializeList(unitPuppet.ControllingPlayerIds, SerializeGuid, stream);
-        SerializeInventorySnapshot(unitPuppet.InventorySnapshot, stream);
+        SerializeInventorySnapshot(unitPuppet.Inventory, stream);
         SerializeEquipmentInventorySnapshot(unitPuppet.EquipmentInventory, stream);
     }
 
@@ -515,7 +515,7 @@ public class SerializationHelper(TypeLocator typeLocator)
             AbilityUseProgress = DeserializeNullableClass(DeserializeAbilityUseProgressSnapshot, stream),
             StatusesContexts = DeserializeIndexedDictionary(DeserializePuppetStatusContext, it => it.Id, stream),
             ControllingPlayerIds = DeserializeList(DeserializeGuid, stream),
-            InventorySnapshot = DeserializeInventorySnapshot(stream),
+            Inventory = DeserializeInventorySnapshot(stream),
             EquipmentInventory = DeserializeEquipmentInventorySnapshot(stream)
         };
     }

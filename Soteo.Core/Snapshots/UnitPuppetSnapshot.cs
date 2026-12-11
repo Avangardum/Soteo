@@ -12,7 +12,7 @@ public record UnitPuppetSnapshot : EntitySnapshot<UnitPuppetSnapshot>
     public required AbilityUseProgressSnapshot? AbilityUseProgress { get; init; }
     public required IReadOnlyDictionary<Guid, PuppetStatusContext> StatusesContexts { get; init; }
     public required IReadOnlyList<Guid> ControllingPlayerIds { get; init; }
-    public required InventorySnapshot InventorySnapshot { get; init; } // todo rename
+    public required InventorySnapshot Inventory { get; init; }
     public required EquipmentInventorySnapshot EquipmentInventory { get; init; }
 
     public override EntityDelta DeltaFrom(UnitPuppetSnapshot? from)
@@ -32,7 +32,7 @@ public record UnitPuppetSnapshot : EntitySnapshot<UnitPuppetSnapshot>
                 AbilityUseProgress = AbilityUseProgress,
                 StatusContexts = DictionaryDelta.FromNew(StatusesContexts),
                 ControllingPlayerIds = ListDelta.FromNew(ControllingPlayerIds),
-                Inventory = InventoryDelta.FromNew(InventorySnapshot),
+                Inventory = InventoryDelta.FromNew(Inventory),
                 EquipmentInventory = EquipmentInventoryDelta.FromNew(EquipmentInventory)
             };
         }
@@ -52,7 +52,7 @@ public record UnitPuppetSnapshot : EntitySnapshot<UnitPuppetSnapshot>
             AbilityUseProgress = Delta.Between(from.AbilityUseProgress, AbilityUseProgress),
             StatusContexts = DictionaryDelta.Between(from.StatusesContexts, StatusesContexts),
             ControllingPlayerIds = ListDelta.Between(from.ControllingPlayerIds, ControllingPlayerIds),
-            Inventory = InventoryDelta.Between(from.InventorySnapshot, InventorySnapshot),
+            Inventory = InventoryDelta.Between(from.Inventory, Inventory),
             EquipmentInventory = EquipmentInventoryDelta.Between(from.EquipmentInventory, EquipmentInventory)
         };
     }

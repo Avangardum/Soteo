@@ -33,7 +33,7 @@ public sealed record UnitSnapshot : EntitySnapshot<UnitSnapshot>
             AbilitySlotStates = AbilitySlotStates,
             AbilityUseProgress = AbilityUseProgress,
             StatusesContexts = StatusesContexts.ToDictionary(it => it.Key, it => it.Value.ToPuppet()).AsReadOnly(),
-            InventorySnapshot = InventorySnapshot,
+            Inventory = InventorySnapshot,
             ControllingPlayerIds = ControllingPlayerId == null ? [] : [ControllingPlayerId.Value],
             EquipmentInventory = EquipmentInventory
         };

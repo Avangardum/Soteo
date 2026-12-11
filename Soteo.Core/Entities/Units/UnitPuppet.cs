@@ -115,9 +115,9 @@ public sealed class UnitPuppet : Entity<IUnitPuppetNode>
         StatusesInternal = s.StatusesContexts.ToDictionary();
         _controllingPlayerIds = s.ControllingPlayerIds.ToList();
 
-        _alwaysSynchronizedInventory.ReplicateSnapshot(s.InventorySnapshot);
+        _alwaysSynchronizedInventory.ReplicateSnapshot(s.Inventory);
         _alwaysSynchronizedEquipmentInventory.ReplicateSnapshot(s.EquipmentInventory);
-        Inventory.ReplicateSnapshot(s.InventorySnapshot);
+        Inventory.ReplicateSnapshot(s.Inventory);
         EquipmentInventory.ReplicateSnapshot(s.EquipmentInventory);
 
         UpdateAnimation();
