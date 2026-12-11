@@ -28,12 +28,12 @@ singleplayer challenge showcasing core mechanics.
 
 [Install Rider](https://www.jetbrains.com/rider/)
 
-[Install .NET 10 SDK](https://dotnet.microsoft.com/en-us/download)
+[Install the latest .NET SDK](https://dotnet.microsoft.com/en-us/download)
 
 [Install Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/)
 (pick the .NET version, not the standard one)
 
-[Install latest PostgreSQL](https://www.postgresql.org/download/)
+[Install the latest PostgreSQL](https://www.postgresql.org/download/)
 
 Export the .NET development certificate into any directory outside of the repository by running the following command
 with `<PATH>` replaced by a path where the certificate file will be created, including the .crt extension. This will
