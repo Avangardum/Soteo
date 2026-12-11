@@ -13,7 +13,7 @@ script = ExtResource("1")
 _halfPixelXVisualOffset = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1968297260]
-position = Vector2(0.5, -6)
+position = Vector2(0, -6)
 sprite_frames = ExtResource("2_v1v8o")
 animation = &"Idle"
 
@@ -30,5 +30,6 @@ monitoring = false
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ClickArea" unique_id=2125216864]
+visible = false
 position = Vector2(0, -8)
 shape = SubResource("68")

@@ -81,7 +81,6 @@ public sealed partial class SoteoCamera(CameraOptions cameraOptions) : Camera2D,
         }
 
         EnforceLimit();
-        RoundPositionToPixelPerfect();
 
         _prevGlobalMousePos = globalMousePos;
         _wasDraggingInPrevFrame = isDragging;
@@ -128,15 +127,6 @@ public sealed partial class SoteoCamera(CameraOptions cameraOptions) : Camera2D,
         position.Y = (float)Maths.Clamp(position.Y, minY, maxY);
 
         base.Position = position;
-    }
-
-    private void RoundPositionToPixelPerfect()
-    {
-        GdVector2 viewportSize = GetViewport().GetVisibleRect().Size;
-        bool halfPixelXOffset = viewportSize.X % 2 == 1;
-        bool halfPixelYOffset = viewportSize.Y % 2 == 1;
-        PositionM = NodeHelper.RoundPositionToPixelPerfect(
-            PositionM, Zoom, isCamera: true, halfPixelXOffset, halfPixelYOffset);
     }
 
     public override void _Input(InputEvent e)

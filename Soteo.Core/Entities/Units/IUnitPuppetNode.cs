@@ -3,10 +3,6 @@ namespace Soteo.Core.Entities.Units;
 public interface IUnitPuppetNode : IEntityNode
 {
     bool IsAzimuthIndicatorVisible { get; set; }
-
-    bool HalfPixelXVisualOffset { get; }
-    bool HalfPixelYVisualOffset { get; }
-
     bool FlipSpriteH { get; set; }
     string Animation { get; set; }
     double AnimationSpeedScale { get; set; }

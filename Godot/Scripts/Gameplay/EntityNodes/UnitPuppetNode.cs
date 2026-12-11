@@ -15,16 +15,6 @@ public sealed partial class UnitPuppetNode : Node2D, IDeferredRemovalEntityNode,
     private AnimatedSprite2D _sprite = null!;
     private AzimuthIndicator _azimuthIndicator = null!;
 
-    // If a sprite has pixel position with .5 as the fractional part in any dimension
-    // (used to center sprites with odd sizes), the following fields help compensate
-    // it for pixel perfect rendering. See NodeHelper for details.
-    [Export] private bool _halfPixelXVisualOffset;
-    [Export] private bool _halfPixelYVisualOffset;
-    // todo these settings can't be configured by unit type
-
-    public bool HalfPixelXVisualOffset => _halfPixelXVisualOffset;
-    public bool HalfPixelYVisualOffset => _halfPixelYVisualOffset;
-
     public UnitPuppet? UnitPuppet
     {
         get;

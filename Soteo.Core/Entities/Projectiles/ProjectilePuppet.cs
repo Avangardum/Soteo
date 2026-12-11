@@ -30,14 +30,7 @@ public sealed class ProjectilePuppet : Entity<IProjectilePuppetNode>
 
     private void UpdateNodePosition()
     {
-        Node?.PositionMeters = NodeHelper.RoundPositionToPixelPerfect
-        (
-            Position,
-            _camera.Zoom,
-            isCamera: false,
-            Node.HalfPixelXVisualOffset,
-            Node.HalfPixelYVisualOffset
-        );
+        Node?.PositionMeters = Position;
     }
 
     public override EntitySnapshot ToSnapshot() => throw new NotSupportedException();
