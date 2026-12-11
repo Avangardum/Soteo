@@ -29,7 +29,6 @@ shapes/collision/shape_color=Color(1, 1, 0, 0.41960785)
 
 window/size/viewport_width=1600
 window/size/viewport_height=900
-window/stretch/scale_mode="integer"
 
 [dotnet]
 
