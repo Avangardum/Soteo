@@ -30,7 +30,7 @@ public static class DictionaryExtensions
     extension<TKey, TValue, TTarget>(IReadOnlyDictionary<TKey, TValue> self) where TValue : TTarget
     {
         public IReadOnlyDictionary<TKey, TTarget> CovariantCast() =>
-            new CovariantDictionaryWrapper<TKey, TTarget, TValue>(self); // todo remove?
+            new CovariantDictionaryWrapper<TKey, TTarget, TValue>(self);
     }
 
     extension<TKey, TValue>(IReadOnlyDictionary<TKey, TValue> self) where TValue : struct
