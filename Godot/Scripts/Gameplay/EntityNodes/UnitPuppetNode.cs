@@ -7,7 +7,7 @@ namespace Soteo.Main.Gameplay.EntityNodes;
 
 public sealed partial class UnitPuppetNode : Node2D, IDeferredRemovalEntityNode, IUnitPuppetNode
 {
-    private static readonly Dictionary<Type, SpriteFrames> SpriteFramesByType = [];
+    private static readonly Dictionary<Type, UnitTypeVisualConfig> UnitTypeVisualConfigs = [];
 
     private double? _removalCountdown;
     private TaskCompletionSource _waitUntilCanRemoveSource = new();
@@ -42,7 +42,9 @@ public sealed partial class UnitPuppetNode : Node2D, IDeferredRemovalEntityNode,
         _waitUntilCanRemoveSource = new TaskCompletionSource();
         _azimuthIndicator.Visible = true;
 
-        _sprite.SpriteFrames = LoadSpriteFrames(unitPuppet.Type);
+        UnitTypeVisualConfig config = LoadUnitTypeSpriteConfig(unitPuppet.Type);
+        _sprite.SpriteFrames = config.SpriteFrames;
+        _sprite.Offset = config.SpriteOffsetPx.ToGd();
         _sprite.Play();
     }
 
@@ -51,16 +53,18 @@ public sealed partial class UnitPuppetNode : Node2D, IDeferredRemovalEntityNode,
         _removalCountdown = 5;
     }
 
-    private SpriteFrames LoadSpriteFrames(Type unitType)
+    private UnitTypeVisualConfig LoadUnitTypeSpriteConfig(Type unitType)
     {
-        if (SpriteFramesByType.TryGetValue(unitType, out SpriteFrames? cached)) return cached;
+        if (UnitTypeVisualConfigs.TryGetValue(unitType, out UnitTypeVisualConfig? cached)) return cached;
 
         SpriteFramesPathAttribute attribute = unitType.GetCustomAttribute<SpriteFramesPathAttribute>() ??
             throw new InvalidOperationException($"{unitType} is missing [SpriteFramesPath]");
         string path = $"res://SpriteFrames/{attribute.Path}.tres";
         SpriteFrames spriteFrames = ResourceLoader.Load<SpriteFrames>(path);
-        SpriteFramesByType[unitType] = spriteFrames;
-        return spriteFrames;
+        Vector2 spriteOffsetPx = unitType.GetCustomAttribute<SpriteOffsetPxAttribute>()?.Offset ?? Vector2.Zero;
+        var config = new UnitTypeVisualConfig(spriteFrames, spriteOffsetPx);
+        UnitTypeVisualConfigs[unitType] = config;
+        return config;
     }
 
     public Entity? Entity

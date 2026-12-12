@@ -12,9 +12,9 @@ height = 18.0
 script = ExtResource("1")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1968297260]
-position = Vector2(0, -6)
 sprite_frames = ExtResource("2_v1v8o")
 animation = &"Idle"
+offset = Vector2(0, -6)
 
 [node name="AzimuthIndicator" type="Line2D" parent="." unique_id=1220325910]
 z_index = -1
