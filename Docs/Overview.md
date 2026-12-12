@@ -15,20 +15,6 @@ The shard server runs with a fixed tick rate, all gameplay logic is executed exc
 
 The client sends commands to the shard server and replicates the state using snapshots and deltas sent by the server.
 
-# Core / Content separation and modding support plans
-
-The game development is currently in a too early stage to make informed choices about modding architecture or to have
-actual modding needs that would justify the effort of supporting mods.
-Nevertheless, the codebase is divided between core abstract systems in `Soteo.Core` and concrete content in
-`Soteo.Content` as a preliminary bounary for future modding support (`Soteo.Core` will become the modding framework and
-`Soteo.Content` will become mods).
-That way it's possible to use assembly-level encapsulation (using the `internal` accesibility) to minimize
-core API's public surface.
-Given the aforementioned lack of knowledge about what kind of API mods will or will not require, a restrictive
-encapsulation strategy is employed, where Core types and members are not exposed publicly until an actual need for that
-functionality arises (the entry point `Soteo` project can see internals of `Core`, since it's logically also a part
-of the core framework).
-
 # Entry points and dependency injection
 
 `Main` is the entry point which starts the game by reading the command line args and loading an apporopriate scene
