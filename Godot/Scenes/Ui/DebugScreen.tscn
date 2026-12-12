@@ -8,6 +8,8 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1")
 
@@ -32,6 +34,7 @@ horizontal_alignment = 1
 
 [node name="FpsGraph" parent="." unique_id=1666908758 instance=ExtResource("2")]
 layout_mode = 1
+anchors_preset = 1
 
 [node name="ServerLoadLabel" type="Label" parent="." unique_id=2114242342]
 layout_mode = 1
@@ -48,6 +51,7 @@ horizontal_alignment = 1
 
 [node name="ServerLoadGraph" parent="." unique_id=1379872532 instance=ExtResource("2")]
 layout_mode = 1
+anchors_preset = 1
 offset_top = 150.0
 offset_bottom = 225.0
 
@@ -66,6 +70,7 @@ horizontal_alignment = 1
 
 [node name="EntityCountGraph" parent="." unique_id=1901247956 instance=ExtResource("2")]
 layout_mode = 1
+anchors_preset = 1
 offset_top = 275.0
 offset_bottom = 350.0
 
@@ -84,6 +89,7 @@ horizontal_alignment = 1
 
 [node name="ClientGen0CollectionsGraph" parent="." unique_id=2049995698 instance=ExtResource("2")]
 layout_mode = 1
+anchors_preset = 1
 offset_top = 400.0
 offset_bottom = 475.0
 
@@ -102,6 +108,7 @@ horizontal_alignment = 1
 
 [node name="ClientGen1CollectionsGraph" parent="." unique_id=1039200128 instance=ExtResource("2")]
 layout_mode = 1
+anchors_preset = 1
 offset_top = 525.0
 offset_bottom = 600.0
 
@@ -120,5 +127,6 @@ horizontal_alignment = 1
 
 [node name="ClientGen2CollectionsGraph" parent="." unique_id=1536635050 instance=ExtResource("2")]
 layout_mode = 1
+anchors_preset = 1
 offset_top = 650.0
 offset_bottom = 725.0

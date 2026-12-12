@@ -1,43 +1,50 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene format=3 uid="uid://b7ellt1vm5h8f"]
 
-[ext_resource path="res://Textures/Icons/Placeholder.png" type="Texture2D" id=1]
-[ext_resource path="res://Scripts/Gameplay/Ui/ItemStackSlotControl.cs" type="Script" id=2]
-[ext_resource path="res://Scripts/Gameplay/Ui/ItemStackControl.cs" type="Script" id=3]
+[ext_resource type="Texture2D" uid="uid://ujcl5tsilu4h" path="res://Textures/Icons/Placeholder.png" id="1"]
+[ext_resource type="Script" uid="uid://cgookijknqbaf" path="res://Scripts/Gameplay/Ui/ItemStackSlotControl.cs" id="2"]
+[ext_resource type="Script" uid="uid://bibjqgija0x8r" path="res://Scripts/Gameplay/Ui/ItemStackControl.cs" id="3"]
 
-[node name="InventorySlot" type="Control"]
+[node name="InventorySlot" type="Control" unique_id=344926146]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 3
+anchors_preset = 0
 offset_right = 80.0
 offset_bottom = 80.0
-custom_minimum_size = Vector2( 80, 80 )
-script = ExtResource( 2 )
+script = ExtResource("2")
 
-[node name="ColorRect" type="ColorRect" parent="."]
+[node name="ColorRect" type="ColorRect" parent="." unique_id=292024929]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color( 0.262745, 0.262745, 0.301961, 1 )
+color = Color(0.262745, 0.262745, 0.301961, 1)
 
-[node name="ItemStack" type="Control" parent="."]
+[node name="ItemStack" type="Control" parent="." unique_id=2138445519]
+anchors_preset = 0
 offset_right = 80.0
 offset_bottom = 80.0
 mouse_filter = 1
-script = ExtResource( 3 )
+script = ExtResource("3")
 
-[node name="TextureRect" type="TextureRect" parent="ItemStack"]
+[node name="TextureRect" type="TextureRect" parent="ItemStack" unique_id=2027595505]
+clip_contents = true
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-clip_contents = true
-texture = ExtResource( 1 )
-expand = true
+texture = ExtResource("1")
+expand_mode = 1
 
-[node name="CountBackground" type="ColorRect" parent="ItemStack/TextureRect"]
+[node name="CountBackground" type="ColorRect" parent="ItemStack/TextureRect" unique_id=1790974082]
+layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -24.0
 offset_bottom = 24.0
 mouse_filter = 2
-color = Color( 0, 0, 0, 0.705882 )
+color = Color(0, 0, 0, 0.705882)
 
-[node name="CountLabel" type="Label" parent="ItemStack/TextureRect/CountBackground"]
+[node name="CountLabel" type="Label" parent="ItemStack/TextureRect/CountBackground" unique_id=954798408]
+layout_mode = 0
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5

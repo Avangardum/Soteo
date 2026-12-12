@@ -1,8 +1,10 @@
-[gd_scene load_steps=2 format=2]
+[gd_scene format=3 uid="uid://budnrvx2lr5j6"]
 
-[ext_resource path="res://Scripts/Gameplay/Ui/Graph.cs" type="Script" id=1]
+[ext_resource type="Script" uid="uid://d4dqe7jsy3ocn" path="res://Scripts/Gameplay/Ui/Graph.cs" id="1"]
 
-[node name="FpsGraph" type="Control"]
+[node name="FpsGraph" type="Control" unique_id=373162124]
+layout_mode = 3
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -260.0
@@ -10,9 +12,10 @@ offset_top = 25.0
 offset_right = -4.0
 offset_bottom = 100.0
 mouse_filter = 2
-script = ExtResource( 1 )
+script = ExtResource("1")
 
-[node name="DataRect" type="Control" parent="."]
+[node name="DataRect" type="Control" parent="." unique_id=1292448658]
+anchors_preset = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 50.0
@@ -21,20 +24,22 @@ offset_right = -50.0
 offset_bottom = -10.0
 mouse_filter = 2
 
-[node name="Line2D" type="Line2D" parent="."]
+[node name="Line2D" type="Line2D" parent="." unique_id=1357850655]
 width = 2.0
-default_color = Color( 1, 1, 1, 1 )
 
-[node name="Max" type="Label" parent="."]
+[node name="Max" type="Label" parent="." unique_id=1695229681]
+layout_mode = 0
 text = "000"
 
-[node name="Min" type="Label" parent="."]
+[node name="Min" type="Label" parent="." unique_id=787820403]
+layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
 grow_vertical = 0
 text = "000"
 
-[node name="Last" type="Label" parent="."]
+[node name="Last" type="Label" parent="." unique_id=247703890]
+layout_mode = 0
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0

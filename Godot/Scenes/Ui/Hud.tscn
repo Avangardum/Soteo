@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://pbopflkxenbk"]
 
 [ext_resource type="Texture2D" uid="uid://bxfqieqwkc1i0" path="res://Textures/White.png" id="1"]
-[ext_resource type="PackedScene" path="res://Scenes/Ui/AbilityButton.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://gk4dwu8wxgv6" path="res://Scenes/Ui/AbilityButton.tscn" id="2"]
 [ext_resource type="Script" uid="uid://b471k5p2v2ejo" path="res://Scripts/Gameplay/Ui/HudNode.cs" id="3"]
 [ext_resource type="PackedScene" path="res://Scenes/Ui/StatusIndicator.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Scenes/Ui/InventorySlot.tscn" id="5"]

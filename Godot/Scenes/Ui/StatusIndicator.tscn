@@ -1,31 +1,32 @@
-[gd_scene load_steps=4 format=2]
+[gd_scene format=3 uid="uid://xryn048grbk7"]
 
-[ext_resource path="res://Textures/White.png" type="Texture2D" id=1]
-[ext_resource path="res://Textures/Icons/Placeholder.png" type="Texture2D" id=2]
-[ext_resource path="res://Scripts/Gameplay/Ui/StatusIndicator.cs" type="Script" id=3]
+[ext_resource type="Texture2D" uid="uid://bxfqieqwkc1i0" path="res://Textures/White.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://ujcl5tsilu4h" path="res://Textures/Icons/Placeholder.png" id="2"]
+[ext_resource type="Script" uid="uid://ck3k2r4imdw7e" path="res://Scripts/Gameplay/Ui/StatusIndicator.cs" id="3"]
 
-[node name="StatusIndicator" type="TextureProgressBar"]
+[node name="StatusIndicator" type="TextureProgressBar" unique_id=627347143]
+custom_minimum_size = Vector2(38, 38)
 offset_right = 38.0
 offset_bottom = 38.0
 grow_vertical = 0
-custom_minimum_size = Vector2( 38, 38 )
 max_value = 1.0
 step = 0.0
 value = 0.65
-texture_under = ExtResource( 1 )
-texture_progress = ExtResource( 1 )
 fill_mode = 5
-tint_under = Color( 0, 0, 0, 1 )
-tint_progress = Color( 0.9, 0.9, 0, 1 )
 nine_patch_stretch = true
-script = ExtResource( 3 )
+texture_under = ExtResource("1")
+texture_progress = ExtResource("1")
+tint_under = Color(0, 0, 0, 1)
+tint_progress = Color(0.9, 0.9, 0, 1)
+script = ExtResource("3")
 
-[node name="Icon" type="TextureRect" parent="."]
+[node name="Icon" type="TextureRect" parent="." unique_id=873034243]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 3.0
 offset_top = 3.0
 offset_right = -3.0
 offset_bottom = -3.0
-texture = ExtResource( 2 )
-expand = true
+texture = ExtResource("2")
+expand_mode = 1

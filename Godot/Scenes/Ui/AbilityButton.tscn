@@ -1,54 +1,59 @@
-[gd_scene load_steps=5 format=2]
+[gd_scene format=3 uid="uid://gk4dwu8wxgv6"]
 
-[ext_resource path="res://Textures/White.png" type="Texture2D" id=1]
-[ext_resource path="res://Textures/Icons/Placeholder.png" type="Texture2D" id=2]
-[ext_resource path="res://Scripts/Gameplay/Ui/AbilityButton.cs" type="Script" id=3]
+[ext_resource type="Texture2D" uid="uid://bxfqieqwkc1i0" path="res://Textures/White.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://ujcl5tsilu4h" path="res://Textures/Icons/Placeholder.png" id="2"]
+[ext_resource type="Script" uid="uid://k23dnyyeacsm" path="res://Scripts/Gameplay/Ui/AbilityButton.cs" id="3"]
 
-[sub_resource type="CanvasItemMaterial" id=1]
+[sub_resource type="CanvasItemMaterial" id="1"]
 blend_mode = 1
 
-[node name="AbilityButton" type="TextureButton"]
+[node name="AbilityButton" type="TextureButton" unique_id=806858248]
+custom_minimum_size = Vector2(80, 80)
 offset_right = 80.0
 offset_bottom = 80.0
-custom_minimum_size = Vector2( 80, 80 )
-script = ExtResource( 3 )
+script = ExtResource("3")
 
-[node name="Icon" type="TextureRect" parent="."]
+[node name="Icon" type="TextureRect" parent="." unique_id=1564931509]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-texture = ExtResource( 2 )
-expand = true
+texture = ExtResource("2")
+expand_mode = 1
 
-[node name="Cooldown" type="TextureProgressBar" parent="."]
+[node name="Cooldown" type="TextureProgressBar" parent="." unique_id=15634494]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 step = 0.0
 value = 36.0
-texture_progress = ExtResource( 1 )
 fill_mode = 5
-tint_progress = Color( 0, 0, 0, 0.392157 )
 nine_patch_stretch = true
+texture_progress = ExtResource("1")
+tint_progress = Color(0, 0, 0, 0.392157)
 
-[node name="UseProgress" type="TextureProgressBar" parent="."]
-material = SubResource( 1 )
+[node name="UseProgress" type="TextureProgressBar" parent="." unique_id=957564761]
+material = SubResource("1")
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 step = 0.0
 value = 28.0
-texture_progress = ExtResource( 1 )
 fill_mode = 4
-tint_progress = Color( 0.2, 0.168627, 0, 1 )
 nine_patch_stretch = true
+texture_progress = ExtResource("1")
+tint_progress = Color(0.2, 0.168627, 0, 1)
 
-[node name="HealthCost" type="Label" parent="."]
+[node name="HealthCost" type="Label" parent="." unique_id=121769981]
+layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 2.0
 grow_vertical = 0
-theme_override_colors/font_color = Color( 0.705882, 0, 0, 1 )
+theme_override_colors/font_color = Color(0.705882, 0, 0, 1)
 text = "100"
 
-[node name="ManaCost" type="Label" parent="."]
+[node name="ManaCost" type="Label" parent="." unique_id=273602484]
+layout_mode = 0
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -56,5 +61,5 @@ anchor_bottom = 1.0
 offset_right = -2.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_colors/font_color = Color( 0.254902, 0.254902, 1, 1 )
+theme_override_colors/font_color = Color(0.254902, 0.254902, 1, 1)
 text = "100"
