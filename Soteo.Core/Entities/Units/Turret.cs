@@ -4,6 +4,7 @@ using Soteo.Core.Snapshots;
 namespace Soteo.Core.Entities.Units;
 
 [SpriteFramesPath("Turret")]
+[SpriteOffsetPx(0, -6)]
 public sealed class Turret : Unit
 {
     public Turret
