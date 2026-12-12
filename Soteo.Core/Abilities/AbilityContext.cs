@@ -63,7 +63,7 @@ public sealed record AbilityContext : ISourceUnitAndAbility
             Ability = Ability,
             UserId = User.Id,
             Alt = Alt,
-            UserStats = UserStatsAtTakeEffect,
+            UserStatsAtTakeEffect = UserStatsAtTakeEffect,
             Target = Target.ToSnapshot()
         };
     }
@@ -80,7 +80,7 @@ public sealed record AbilityContext : ISourceUnitAndAbility
             Ability = snapshot.Ability,
             User = (Unit)replicateEntityReference(snapshot.UserId),
             Alt = snapshot.Alt,
-            UserStatsAtTakeEffect = snapshot.UserStats,
+            UserStatsAtTakeEffect = snapshot.UserStatsAtTakeEffect,
             Services = services,
             Target = AbilityTarget.FromSnapshot(snapshot.Target, replicateEntityReference),
             // Snapshots only capture contexts after ability effect is taken.

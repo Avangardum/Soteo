@@ -261,7 +261,7 @@ public sealed class CampaignSnapshotCrossServerConsistencyValidatorTests
             {
                 Ability = Ability.Instance<RangedAttackAbility>(),
                 UserId = Player1Id,
-                UserStats = ReadOnlyDictionary<Stat, double>.Empty
+                UserStatsAtTakeEffect = ReadOnlyDictionary<Stat, double>.Empty
             },
             Speed = 0,
             Target = Vector2.Zero,

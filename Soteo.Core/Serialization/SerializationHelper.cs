@@ -588,7 +588,7 @@ public class SerializationHelper(TypeLocator typeLocator)
         SerializeAbility(context.Ability, stream);
         SerializeGuid(context.UserId, stream);
         SerializeBool(context.Alt, stream);
-        SerializeDictionary(context.UserStats, SerializeEnum, SerializeDouble, stream);
+        SerializeDictionary(context.UserStatsAtTakeEffect, SerializeEnum, SerializeDouble, stream);
         SerializeAbilityTargetSnapshot(context.Target, stream);
     }
 
@@ -599,7 +599,7 @@ public class SerializationHelper(TypeLocator typeLocator)
             Ability = DeserializeAbility(stream),
             UserId = DeserializeGuid(stream),
             Alt = DeserializeBool(stream),
-            UserStats = DeserializeDictionary(DeserializeEnum<Stat>, DeserializeDouble, stream),
+            UserStatsAtTakeEffect = DeserializeDictionary(DeserializeEnum<Stat>, DeserializeDouble, stream),
             Target = DeserializeAbilityTargetSnapshot(stream)
         };
     }
