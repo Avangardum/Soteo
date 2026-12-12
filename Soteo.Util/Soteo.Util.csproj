@@ -4,7 +4,6 @@
         <PackageReference Include="AwesomeAssertions" Version="9.6.0" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
-        <PackageReference Include="SoftCircuits.OrderedDictionary" Version="3.4.0" />
     </ItemGroup>
 
 </Project>

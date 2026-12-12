@@ -2,28 +2,28 @@ namespace Soteo.Util;
 
 public static class DictionaryExtensions
 {
-    extension<TKey, TValue> (KeyValuePair<TKey, TValue> self)
+    extension<TKey, TValue>(KeyValuePair<TKey, TValue> self)
     {
-        public void Deconstruct(out TKey key, out TValue value)
+        public void Deconstruct(out TKey key, out TValue value) // todo remove
         {
             key = self.Key;
             value = self.Value;
         }
 
-        public IReadOnlyKeyValuePair<TKey, TValue> AsReadOnly() =>
+        public IReadOnlyKeyValuePair<TKey, TValue> AsReadOnly() => // todo remove
             new ReadOnlyKeyValuePairWrapper<TKey, TValue>(self);
     }
 
-    extension<TKey, TValue> (IReadOnlyKeyValuePair<TKey, TValue> self)
+    extension<TKey, TValue>(IReadOnlyKeyValuePair<TKey, TValue> self)
     {
         public void Deconstruct(out TKey key, out TValue value)
         {
             key = self.Key;
             value = self.Value;
-        }
+        }// todo remove
     }
 
-    extension<TKey, TValue> (IReadOnlyDictionary<TKey, TValue> self) where TKey : notnull
+    extension<TKey, TValue>(IReadOnlyDictionary<TKey, TValue> self) where TKey : notnull
     {
         /// <summary>
         /// Create a copy of this dictionary with the specified values added / updated
@@ -51,15 +51,15 @@ public static class DictionaryExtensions
     extension<TKey, TValue, TTarget>(IReadOnlyDictionary<TKey, TValue> self) where TValue : TTarget
     {
         public IReadOnlyDictionary<TKey, TTarget> CovariantCast() =>
-            new CovariantDictionaryWrapper<TKey, TTarget, TValue>(self);
+            new CovariantDictionaryWrapper<TKey, TTarget, TValue>(self); // todo remove?
     }
 
-    extension<TKey, TValue> (IReadOnlyDictionary<TKey, TValue> self) where TValue : struct
+    extension<TKey, TValue>(IReadOnlyDictionary<TKey, TValue> self) where TValue : struct
     {
         public TValue? GetOrNull(TKey key) => self.TryGetValue(key, out TValue value) ? value : null;
     }
 
-    extension<TKey, TValue> (IDictionary<TKey, TValue> self)
+    extension<TKey, TValue>(IDictionary<TKey, TValue> self)
     {
         public TValue GetOrAdd(TKey key, Func<TValue> valueFactory)
         {
@@ -67,6 +67,23 @@ public static class DictionaryExtensions
             value = valueFactory();
             self[key] = value;
             return value;
+        }
+    }
+
+    extension<TKey, TValue>(IEnumerable<KeyValuePair<TKey, TValue>> self) where TKey : notnull
+    {
+        public OrderedDictionary<TKey, TValue> ToOrderedDictionary() => new(self);
+    }
+
+    extension<TSource>(IEnumerable<TSource> self)
+    {
+        public OrderedDictionary<TKey, TValue> ToOrderedDictionary<TKey, TValue>
+        (
+            Func<TSource, TKey> keySelector,
+            Func<TSource, TValue> valueSelector
+        ) where TKey : notnull
+        {
+            return new(self.Select(it => new KeyValuePair<TKey, TValue>(keySelector(it), valueSelector(it))));
         }
     }
 }

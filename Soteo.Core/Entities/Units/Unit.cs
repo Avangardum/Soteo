@@ -1,4 +1,3 @@
-using SoftCircuits.Collections;
 using Soteo.Core.Commands;
 using Soteo.Core.Snapshots;
 
@@ -32,7 +31,7 @@ public abstract class Unit : Entity<IUnitNode>
     private long _nextStatusOrdinal;
     private readonly Queue<Command> _commands = [];
     private Guid? _controllingPlayerId;
-    private SoftCircuits.Collections.OrderedDictionary<Guid, StatusContext> _statusContexts = [];
+    private OrderedDictionary<Guid, StatusContext> _statusContexts = [];
     private Dictionary<Stat, double> _stats  = [];
     private Dictionary<AbilitySlot, AbilitySlotState> _abilitySlotStates = [];
     private List<Ability> _innateHotbarAbilities = [];
