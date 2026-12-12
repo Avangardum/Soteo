@@ -1,13 +1,13 @@
-[gd_scene load_steps=2 format=2]
+[gd_scene format=3 uid="uid://dnwhubdi4td11"]
 
-[ext_resource path="res://Scripts/Gameplay/ShardNode.cs" type="Script" id=2]
+[ext_resource type="Script" uid="uid://dv768s8e06w4l" path="res://Scripts/Gameplay/ShardNode.cs" id="2"]
 
-[node name="Shard" type="Node2D"]
-script = ExtResource( 2 )
+[node name="Shard" type="Node2D" unique_id=1422372045]
+script = ExtResource("2")
 
-[node name="Map" type="Node2D" parent="."]
+[node name="Map" type="Node2D" parent="." unique_id=1536545596]
 z_index = -10
 
-[node name="Entities" type="Node2D" parent="."]
+[node name="Entities" type="Node2D" parent="." unique_id=1555073214]
 
-[node name="Ui" type="CanvasLayer" parent="."]
+[node name="Ui" type="CanvasLayer" parent="." unique_id=589592613]

@@ -10,7 +10,6 @@ height = 18.0
 
 [node name="UnitPuppet" type="Node2D" unique_id=818839853]
 script = ExtResource("1")
-_halfPixelXVisualOffset = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1968297260]
 position = Vector2(0, -6)

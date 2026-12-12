@@ -27,6 +27,8 @@ layer = 4
 visible = false
 layout_mode = 3
 anchors_preset = 15
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=1574229085]
