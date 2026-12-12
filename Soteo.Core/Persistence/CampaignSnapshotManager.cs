@@ -29,7 +29,7 @@ public sealed class CampaignSnapshotManager
             {
                 CampaignSnapshot snapshot = await CreateUnvalidatedCampaignSnapshot();
                 if (consistencyValidator.IsConsistent(snapshot)) return snapshot;
-                await timeProvider.Delay(TimeSpan.FromSeconds(InconsistencyRetryDelay));
+                await Task.Delay(TimeSpan.FromSeconds(InconsistencyRetryDelay), timeProvider);
             }
 
             throw new Exception("Failed to create a consistent snapshot");
@@ -66,7 +66,7 @@ public sealed class CampaignSnapshotManager
             if (userSnapshot.IsShard)
                 _shardSnapshotTcs[userSnapshot.Id] = new TaskCompletionSource<ShardSnapshot>();
         packetSender.BroadcastToShardServers(new ShardSnapshotRequestPacket());
-        Task timeout = timeProvider.Delay(TimeSpan.FromSeconds(ShardServerResponseTimeout));
+        Task timeout = Task.Delay(TimeSpan.FromSeconds(ShardServerResponseTimeout), timeProvider);
         Task completedTask =
             await Task.WhenAny(timeout, Task.WhenAll(_shardSnapshotTcs.Values.Select(it => it.Task)));
         if (completedTask == timeout) throw ShardServerSnapshotCreationTimeoutException();
@@ -106,7 +106,7 @@ public sealed class CampaignSnapshotManager
                 packetSender.SendTo(packet, shardId);
             }
 
-            Task timeout = timeProvider.Delay(TimeSpan.FromSeconds(ShardServerResponseTimeout));
+            Task timeout = Task.Delay(TimeSpan.FromSeconds(ShardServerResponseTimeout), timeProvider);
             Task completedTask =
                 await Task.WhenAny(timeout, Task.WhenAll(_shardSnapshotReplicatedTcs.Values.Select(it => it.Task)));
             if (completedTask == timeout) throw ShardServerSnapshotReplicationTimeoutException();

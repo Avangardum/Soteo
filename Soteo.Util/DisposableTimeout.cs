@@ -8,7 +8,7 @@ public sealed class DisposableTimeout : IDisposable
     public DisposableTimeout(TimeProvider timeProvider, TimeSpan timeout, Action onTimeout)
     {
         _onTimeout = onTimeout;
-        timeProvider.Delay(timeout).ContinueWithinContext(OnTimeout).CollectException();
+        Task.Delay(timeout, timeProvider).ContinueWithinContext(OnTimeout).CollectException();
     }
 
     public void Dispose() => _isDisposed = true;

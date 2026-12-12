@@ -60,7 +60,7 @@ public class UserRepository
 
     public async Task WaitForUsersToConnectAsync(IReadOnlyList<Guid> ids, double timeout)
     {
-        Task timeoutTask = timeProvider.Delay(TimeSpan.FromSeconds(timeout));
+        Task timeoutTask = Task.Delay(TimeSpan.FromSeconds(timeout), timeProvider);
 
     retry:
         foreach (Guid id in ids)
