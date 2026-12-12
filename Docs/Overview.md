@@ -4,15 +4,30 @@ multiple shard servers, each managing a single shard. The term "Gameplay" refers
 
 The solution consists of the following projects:
 
-- AuthServer - ASP.NET authentication server which manages user accounts and issues tokens.
-- Core - Core game logic independent from Godot.
-- Util - Language level utilities extending standard libraries.
-- Soteo - Main Godot entry point project for the client, the shard server and the campaign server. Contains all Godot
+- `Soteo.AuthServer` - ASP.NET authentication server managing user accounts and issues tokens.
+- `Soteo.Core` - Abstract game logic independent from Godot. Provides API for adding custom content.
+- `Soteo.Content` - Concrete implementations of abstractions from Core: Units, Abilities, Items, etc.
+- `Soteo.Util` - Language level utilities extending standard libraries.
+- `Soteo` - Main Godot entry point project for the client, the shard server and the campaign server. Contains all Godot
   dependent code.
 
 The shard server runs with a fixed tick rate, all gameplay logic is executed exclusively in _PhysicsProcess.
 
 The client sends commands to the shard server and replicates the state using snapshots and deltas sent by the server.
+
+# Core / Content separation and modding support plans
+
+The game development is currently in a too early stage to make informed choices about modding architecture or to have
+actual modding needs that would justify the effort of supporting mods.
+Nevertheless, the codebase is divided between core abstract systems in `Soteo.Core` and concrete content in
+`Soteo.Content` as a preliminary bounary for future modding support (`Soteo.Core` will become the modding framework and
+`Soteo.Content` will become mods).
+That way it's possible to use assembly-level encapsulation (using the `internal` accesibility) to minimize
+core API's public surface.
+Given the aforementioned lack of knowledge about what kind of API mods will or will not require, a restrictive
+encapsulation strategy is employed, where Core types and members are not exposed publicly until an actual need for that
+functionality arises (the entry point `Soteo` project can see internals of `Core`, since it's logically also a part
+of the core framework).
 
 # Entry points and dependency injection
 

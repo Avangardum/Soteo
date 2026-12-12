@@ -30,7 +30,7 @@ singleplayer challenge showcasing core mechanics.
 
 [Install the latest .NET SDK](https://dotnet.microsoft.com/en-us/download)
 
-[Install Godot 4.7.2](https://godotengine.org/download/archive/4.7.2-stable/)
+[Install Godot 4.8](https://godotengine.org/download/archive/4.8-stable/)
 (pick the .NET version, not the standard one)
 
 [Install the latest PostgreSQL](https://www.postgresql.org/download/)
