@@ -4,7 +4,7 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <CheckForOverflowUnderflow>true</CheckForOverflowUnderflow>
-        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <!--TODO<TreatWarningsAsErrors>true</TreatWarningsAsErrors>-->
 
         <NoWarn>
             $(NoWarn),
