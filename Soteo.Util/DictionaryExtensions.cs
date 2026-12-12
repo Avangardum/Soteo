@@ -2,27 +2,6 @@ namespace Soteo.Util;
 
 public static class DictionaryExtensions
 {
-    extension<TKey, TValue>(KeyValuePair<TKey, TValue> self)
-    {
-        public void Deconstruct(out TKey key, out TValue value) // todo remove
-        {
-            key = self.Key;
-            value = self.Value;
-        }
-
-        public IReadOnlyKeyValuePair<TKey, TValue> AsReadOnly() => // todo remove
-            new ReadOnlyKeyValuePairWrapper<TKey, TValue>(self);
-    }
-
-    extension<TKey, TValue>(IReadOnlyKeyValuePair<TKey, TValue> self)
-    {
-        public void Deconstruct(out TKey key, out TValue value)
-        {
-            key = self.Key;
-            value = self.Value;
-        }// todo remove
-    }
-
     extension<TKey, TValue>(IReadOnlyDictionary<TKey, TValue> self) where TKey : notnull
     {
         /// <summary>
