@@ -54,13 +54,13 @@ public static class DictionaryExtensions
         public OrderedDictionary<TKey, TValue> ToOrderedDictionary() => new(self);
     }
 
-    extension<TSource>(IEnumerable<TSource> self)
+    extension<TSource, TKey, TValue>(IEnumerable<TSource> self) where TKey : notnull
     {
-        public OrderedDictionary<TKey, TValue> ToOrderedDictionary<TKey, TValue>
+        public OrderedDictionary<TKey, TValue> ToOrderedDictionary
         (
             Func<TSource, TKey> keySelector,
             Func<TSource, TValue> valueSelector
-        ) where TKey : notnull
+        )
         {
             return new(self.Select(it => new KeyValuePair<TKey, TValue>(keySelector(it), valueSelector(it))));
         }
