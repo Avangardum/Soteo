@@ -1,6 +1,6 @@
 namespace Soteo.Core.Abilities;
 
-public enum AbilityContextState
+public enum AbilityContextStage
 {
     PreTakeEffect,
     TakingEffect,

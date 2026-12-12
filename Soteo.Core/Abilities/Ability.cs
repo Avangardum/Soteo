@@ -65,9 +65,9 @@ public abstract class Ability : SingletonHierarchyBase<Ability>
             throw new InvalidOperationException($"Ability validation failed: {validationResult}");
         context.User.SpendHealth(HealthCost(context), this);
         context.User.SpendMana(ManaCost(context), this);
-        context.State = AbilityContextState.TakingEffect;
+        context.Stage = AbilityContextStage.TakingEffect;
         TakeEffectCore(context);
-        context.State = AbilityContextState.PostTakeEffect;
+        context.Stage = AbilityContextStage.PostTakeEffect;
     }
 
     protected virtual void TakeEffectCore(AbilityContext context) { }

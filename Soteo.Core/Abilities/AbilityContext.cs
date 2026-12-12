@@ -15,12 +15,11 @@ public sealed record AbilityContext : ISourceUnitAndAbility
 
     private bool _didConsumeItem;
 
-    // todo should not be visible from abilities
-    public AbilityContextState State { get; set; } = AbilityContextState.PreTakeEffect;
+    public AbilityContextStage Stage { get; set; } = AbilityContextStage.PreTakeEffect;
 
     public void ConsumeItem()
     {
-        if (State != AbilityContextState.TakingEffect)
+        if (Stage != AbilityContextStage.TakingEffect)
         {
             string message = $"{nameof(ConsumeItem)} was called outside of {nameof(Ability.TakeEffect)}.";
             throw new InvalidOperationException(message);
@@ -83,7 +82,7 @@ public sealed record AbilityContext : ISourceUnitAndAbility
             Services = services,
             Target = AbilityTarget.FromSnapshot(snapshot.Target, replicateEntityReference),
             // Snapshots only capture contexts after ability effect is taken.
-            State = AbilityContextState.PostTakeEffect
+            Stage = AbilityContextStage.PostTakeEffect
         };
     }
 }
