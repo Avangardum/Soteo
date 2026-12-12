@@ -145,9 +145,9 @@ public abstract class Ability : SingletonHierarchyBase<Ability>
 
     private AbilityValidationResult ValidateCost(AbilityContext context)
     {
-        if (HealthCost(context) > 0 && context.User.GetStat(Stat.CurrentHealth) <= HealthCost(context))
+        if (HealthCost(context) > 0 && context.User[Stat.CurrentHealth] <= HealthCost(context))
             return AbilityValidationResult.NotEnoughHealth;
-        if (context.User.GetStat(Stat.CurrentMana) < ManaCost(context))
+        if (context.User[Stat.CurrentMana] < ManaCost(context))
             return AbilityValidationResult.NotEnoughMana;
         return AbilityValidationResult.Ok;
     }

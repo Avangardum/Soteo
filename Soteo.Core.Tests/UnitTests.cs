@@ -120,13 +120,13 @@ public sealed class UnitTests
         );
 
         const double buffValue = StatusAlternatingBetweenMoveSpeedAndAttackSpeedBuff.BuffValue;
-        _sut.GetStat(Stat.MoveSpeed).Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default + buffValue);
-        _sut.GetStat(Stat.AttackSpeed).Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default);
+        _sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default + buffValue);
+        _sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default);
 
         Ticker.Tick(_sut.Tick).WithDefaultInterval().ForAtLeast(1.5);
 
-        _sut.GetStat(Stat.MoveSpeed).Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default);
-        _sut.GetStat(Stat.AttackSpeed).Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default + buffValue);
+        _sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default);
+        _sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default + buffValue);
     }
 
     [Fact]
@@ -786,7 +786,7 @@ public sealed class UnitTests
         _sut.AddStatus<StatusThatSetsMaxManaTo0>(10, null);
         _sut.RemoveAllStatuses<StatusThatSetsMaxManaTo0>();
 
-        _sut.GetStat(Stat.CurrentMana).Should().Be(0);
+        _sut[Stat.CurrentMana].Should().Be(0);
     }
 
     [Fact]
@@ -812,8 +812,8 @@ public sealed class UnitTests
     {
         _sut.AddStatus<StatusThatSetsMoveSpeedBelowMinAndAttackSpeedAboveMax>(double.PositiveInfinity, null);
 
-        _sut.GetStat(Stat.MoveSpeed).Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
-        _sut.GetStat(Stat.AttackSpeed).Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
+        _sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
+        _sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
     }
 
     [Fact]
@@ -821,8 +821,8 @@ public sealed class UnitTests
     {
         _sut.AddStatus<StatusThatCeilsMoveSpeedBelowMinAndFloorsAttackSpeedAboveMax>(double.PositiveInfinity, null);
 
-        _sut.GetStat(Stat.MoveSpeed).Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
-        _sut.GetStat(Stat.AttackSpeed).Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
+        _sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
+        _sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
     }
 
     [Fact]

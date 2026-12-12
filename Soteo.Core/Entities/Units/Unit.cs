@@ -91,9 +91,7 @@ public abstract class Unit : Entity<IUnitNode>
     public IReadOnlyDictionary<Guid, StatusContext> GetStatusContexts() =>
         _statusContexts.ToDictionary().AsReadOnly();
 
-    // TODO Consider replacing with an indexer.
-    public double GetStat(Stat stat) =>
-        _stats[stat];
+    public double this[Stat stat] => _stats[stat];
 
     public IReadOnlyDictionary<Stat, double> GetStats() =>
         _stats.ToDictionary().AsReadOnly();

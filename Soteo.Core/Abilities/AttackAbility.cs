@@ -8,14 +8,14 @@ public abstract class AttackAbility : Ability
     public sealed override double StaticCooldown => 0;
 
     protected sealed override double DynamicUseTime(AbilityContext context) =>
-        AttackInterval(context) * context.User.GetStat(Stat.AttackUseTimeFraction);
+        AttackInterval(context) * context.User[Stat.AttackUseTimeFraction];
 
     protected sealed override double DynamicCooldown(AbilityContext context) =>
-        AttackInterval(context) * (1 - context.User.GetStat(Stat.AttackUseTimeFraction));
+        AttackInterval(context) * (1 - context.User[Stat.AttackUseTimeFraction]);
 
     private double AttackInterval(AbilityContext context) =>
-        1 / context.User.GetStat(Stat.AttackSpeed);
+        1 / context.User[Stat.AttackSpeed];
 
     protected sealed override double DynamicRange(AbilityContext context) =>
-        context.User.GetStat(Stat.AttackRange);
+        context.User[Stat.AttackRange];
 }
