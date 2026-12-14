@@ -16,10 +16,14 @@ public sealed partial class Main : Node
 
         Callable.From(() =>
         {
-            if (Config.Side == Side.CampaignServer)
-                GetTree().ChangeSceneToFile("res://Scenes/CampaignServerMain.tscn");
-            else
-                GetTree().ChangeSceneToFile("res://Scenes/GameplayMain.tscn");
+            string scenePath = Config.Side switch
+            {
+                Side.Launcher => "res://Scenes/LauncherMain.tscn",
+                Side.CampaignServer => "res://Scenes/CampaignServerMain.tscn",
+                Side.Client or Side.ShardServer => "res://Scenes/GameplayMain.tscn",
+                _ => throw new ArgumentOutOfRangeException()
+            };
+            GetTree().ChangeSceneToFile(scenePath);
         }).CallDeferred();
     }
 }
