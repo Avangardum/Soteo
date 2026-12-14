@@ -75,11 +75,11 @@ Copy `CampaignServer` 4 times using the copy button and name new configurations 
 `Client1`, `Client2`. Set the following program arguments for each configuration:
 
 ```
---no-header --headless Side=CampaignServer ShardIds:0=00000000-0000-0000-0000-0000000005d1 ShardIds:1=00000000-0000-0000-0000-0000000005d2
---no-header --headless Side=ShardServer ShardId=00000000-0000-0000-0000-0000000005d1
---no-header --headless Side=ShardServer ShardId=00000000-0000-0000-0000-0000000005d2
---no-header --position 10,50 --resolution 1400x700 NoScroll=true
---no-header --position 10,800 --resolution 1400x700 NoScroll=true Email=player2@soteo.net
+--no-header --headless -- --side CampaignServer --shardIds:0 00000000-0000-0000-0000-0000000005d1 --shardIds:1 00000000-0000-0000-0000-0000000005d2
+--no-header --headless -- --side ShardServer --shardId 00000000-0000-0000-0000-0000000005d1
+--no-header --headless -- --side ShardServer --shardId 00000000-0000-0000-0000-0000000005d2
+--no-header --position 10,50 --resolution 1400x700 -- --side Client --noScroll true
+--no-header --position 10,800 --resolution 1400x700 -- --side Client --noScroll true --email player2@soteo.net
 ```
 
 `NoScroll=true` disables camera scrolling by holding the mouse at the edge of the

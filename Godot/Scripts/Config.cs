@@ -16,9 +16,8 @@ internal static class Config
     // development)
     // - environment variables prefixed with Soteo__ (use the __ separator to declare hierarchical values, for
     // example, Soteo__Foo__Bar sets value Bar in section Foo)
-    // - command line arguments in the Key=Value format (for distinction against Godot arguments, which use the
-    // --key value format) (use the : separator to declare hierarchical values)
-    // todo use -- to separate engine args from game args, use the same format
+    // - command line arguments in the --key value format, after the -- separator dividing them from engine arguments
+    // (use the : separator to declare hierarchical values)
 
     private static readonly string Environment = BuildConfiguration(null)["Environment"].Required();
     private static readonly IConfiguration Configuration = BuildConfiguration(Environment);
@@ -31,7 +30,7 @@ internal static class Config
         builder.AddGodotJsonFile("res://appsettings.json", optional: false);
         if (environment != null)
             builder.AddGodotJsonFile($"res://appsettings.{environment}.json", optional: true);
-        builder.AddCommandLine(OS.GetCmdlineArgs());
+        builder.AddCommandLine(OS.GetCmdlineUserArgs());
         builder.AddEnvironmentVariables("Soteo__");
         return builder.Build();
     }

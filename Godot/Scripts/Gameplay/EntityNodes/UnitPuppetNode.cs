@@ -5,6 +5,7 @@ using Soteo.Core.Entities.Units;
 
 namespace Soteo.Main.Gameplay.EntityNodes;
 
+// todo fix y-sorting
 public sealed partial class UnitPuppetNode : Node2D, IDeferredRemovalEntityNode, IUnitPuppetNode
 {
     private static readonly Dictionary<Type, UnitTypeVisualConfig> UnitTypeVisualConfigs = [];
