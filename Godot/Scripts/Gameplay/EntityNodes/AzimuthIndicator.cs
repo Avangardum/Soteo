@@ -14,17 +14,17 @@ public sealed partial class AzimuthIndicator : Line2D
 
     public void CalculatePoints(double azimuth, double zoom)
     {
-        const double sectorAngle = 2 * Math.PI / SectorCount;
-        double forwardAngle = Maths.Deg2Rad(azimuth) - Math.PI / 2;
+        const double sectorAngleRad = 2 * Math.PI / SectorCount;
+        double forwardTrigAngleRad = Maths.Deg2Rad(azimuth) - Math.PI / 2;
         var arrowTip = GdVector2.New
         (
-            EllipseWidth * Math.Cos(forwardAngle),
-            EllipseHeight * Math.Sin(forwardAngle)
+            EllipseWidth * Math.Cos(forwardTrigAngleRad),
+            EllipseHeight * Math.Sin(forwardTrigAngleRad)
         ) * ArrowTipMultiplier;
         _points[0] = arrowTip;
-        for (int i = 1; i <= _points.Length - 2; i++)
+        for (int i = 1; i < _points.Length - 2; i++)
         {
-            double angle = forwardAngle + sectorAngle * (i + ArrowHalfWidthSectors - 1);
+            double angle = forwardTrigAngleRad + sectorAngleRad * (i + ArrowHalfWidthSectors - 1);
             _points[i] = GdVector2.New(EllipseWidth * Math.Cos(angle), EllipseHeight * Math.Sin(angle));
         }
         _points[^2] = _points[0];

@@ -18,7 +18,6 @@ offset = Vector2(0, -6)
 
 [node name="AzimuthIndicator" type="Line2D" parent="." unique_id=1220325910]
 z_index = -1
-width = 2.0
 script = ExtResource("4")
 
 [node name="ClickArea" type="Area2D" parent="." unique_id=1172159264]
