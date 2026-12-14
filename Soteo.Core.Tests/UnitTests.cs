@@ -1,5 +1,4 @@
 using AwesomeAssertions;
-using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Soteo.Core.Abilities;
 using Soteo.Core.Commands;
@@ -12,36 +11,12 @@ using Soteo.TestUtil;
 
 namespace Soteo.Core.Tests;
 
-public sealed class UnitTests
+public sealed class UnitTests : UnitTestBase
 {
-    private readonly TestUnit _sut;
-    private readonly IEntityManager _entityManager;
-    private readonly IUnitNode _node;
-    private readonly IServiceProvider _serviceProvider;
-
-    public UnitTests()
-    {
-        _entityManager = Substitute.For<IEntityManager>();
-        _node = Substitute.For<IUnitNode>();
-        _serviceProvider = new ServiceCollection().AddSingleton(_entityManager).BuildServiceProvider();
-        var inventory = new Inventory(8);
-        var equipmentInventory =
-            new EquipmentInventory(EquipmentSlot.MainHand ,EquipmentSlot.Head, EquipmentSlot.Potion);
-        Guid id = Guid.NewGuid();
-        _sut = new TestUnit
-        (
-            id,
-            id,
-            _node,
-            inventory,
-            equipmentInventory
-        );
-    }
-
     [Fact]
     public void UseAbilityCommandForEmptySlotDoesntThrow()
     {
-        _sut.SetCommand
+        Sut.SetCommand
         (
             new UseAbilityCommand
             {
@@ -49,17 +24,17 @@ public sealed class UnitTests
                 Target = new AbilityTargetSnapshot { UnitId = Guid.NewGuid() }
             }
         );
-        _sut.Tick(Const.TickInterval);
+        Sut.Tick(Const.TickInterval);
     }
 
     [Fact]
     public void AbilityTargetingNonexistentUnitIsNotUsed()
     {
-        _sut.AddInnateHotbarAbility<SpyAbility>();
+        Sut.AddInnateHotbarAbility<SpyAbility>();
         int useCount = 0;
         Ability.Instance<SpyAbility>().Used += _ => useCount++;
 
-        _sut.SetCommand
+        Sut.SetCommand
         (
             new UseAbilityCommand
             {
@@ -67,7 +42,7 @@ public sealed class UnitTests
                 Target = new AbilityTargetSnapshot { UnitId = Guid.NewGuid() }
             }
         );
-        _sut.Tick(Const.TickInterval);
+        Sut.Tick(Const.TickInterval);
 
         useCount.Should().Be(0);
     }
@@ -75,28 +50,28 @@ public sealed class UnitTests
     [Fact]
     public void AbilityTargetingProjectileIsNotUsed()
     {
-        _sut.AddInnateHotbarAbility<SpyAbility>();
+        Sut.AddInnateHotbarAbility<SpyAbility>();
         int useCount = 0;
         Ability.Instance<SpyAbility>().Used += _ => useCount++;
         var projectileId = Guid.NewGuid();
         var projectileAbilityContext = new AbilityContext
         {
             Ability = Ability.Instance<SpyAbility>(),
-            User = _sut,
-            UserStatsAtTakeEffect = _sut.GetStats().ToDictionary().AsReadOnly(),
-            Services = new Services(_serviceProvider)
+            User = Sut,
+            UserStatsAtTakeEffect = Sut.GetStats().ToDictionary().AsReadOnly(),
+            Services = new Services(ServiceProvider)
         };
         var projectile = new Projectile
         (
             projectileId,
             projectileAbilityContext,
             speed: 1,
-            target: new ProjectileTarget(_sut),
-            new Services(_serviceProvider)
+            target: new ProjectileTarget(Sut),
+            new Services(ServiceProvider)
         );
-        _entityManager.Entities.Returns(new Dictionary<Guid, Entity> { [projectileId] = projectile });
+        EntityManager.Entities.Returns(new Dictionary<Guid, Entity> { [projectileId] = projectile });
 
-        _sut.SetCommand
+        Sut.SetCommand
         (
             new UseAbilityCommand
             {
@@ -104,7 +79,7 @@ public sealed class UnitTests
                 Target = new AbilityTargetSnapshot { UnitId = projectileId }
             }
         );
-        _sut.Tick(Const.TickInterval);
+        Sut.Tick(Const.TickInterval);
 
         useCount.Should().Be(0);
     }
@@ -112,20 +87,20 @@ public sealed class UnitTests
     [Fact]
     public void StatusAlternatingBetweenMoveSpeedAndAttackSpeedBuffChangesStatsCorrectly()
     {
-        _sut.AddStatus<StatusAlternatingBetweenMoveSpeedAndAttackSpeedBuff>
+        Sut.AddStatus<StatusAlternatingBetweenMoveSpeedAndAttackSpeedBuff>
         (
             time: double.PositiveInfinity,
             source: null
         );
 
         const double buffValue = StatusAlternatingBetweenMoveSpeedAndAttackSpeedBuff.BuffValue;
-        _sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default + buffValue);
-        _sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default);
+        Sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default + buffValue);
+        Sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default);
 
-        Ticker.Tick(_sut.Tick).WithDefaultInterval().ForAtLeast(1.5);
+        Ticker.Tick(Sut.Tick).WithDefaultInterval().ForAtLeast(1.5);
 
-        _sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default);
-        _sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default + buffValue);
+        Sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Default);
+        Sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Default + buffValue);
     }
 
     [Fact]
@@ -134,26 +109,26 @@ public sealed class UnitTests
         int statusTickCount = 0;
         RefreshableSpyStatus.Ticked += () => statusTickCount++;
 
-        _sut.AddStatus<RefreshableSpyStatus>(time: 10, source: null);
+        Sut.AddStatus<RefreshableSpyStatus>(time: 10, source: null);
         statusTickCount.Should().Be(0);
 
-        _sut.Tick(Const.TickInterval);
+        Sut.Tick(Const.TickInterval);
         statusTickCount.Should().Be(1);
 
-        _sut.Tick(Const.TickInterval);
+        Sut.Tick(Const.TickInterval);
         statusTickCount.Should().Be(2);
 
-        _sut.Tick(Const.TickInterval);
+        Sut.Tick(Const.TickInterval);
         statusTickCount.Should().Be(3);
     }
 
     [Fact]
     public void StatusRemovedOnDealAttackDamageIsRemovedAccordingly()
     {
-        _sut.AddStatus<StatusRemovedOnDealAttackDamage>(time: 10, source: null);
-        _sut.GetStatusContexts().Should().NotBeEmpty();
-        _sut.DealAttackDamageTo(_sut, Ability.Instance<MeleeAttackAbility>());
-        _sut.GetStatusContexts().Should().BeEmpty();
+        Sut.AddStatus<StatusRemovedOnDealAttackDamage>(time: 10, source: null);
+        Sut.GetStatusContexts().Should().NotBeEmpty();
+        Sut.DealAttackDamageTo(Sut, Ability.Instance<MeleeAttackAbility>());
+        Sut.GetStatusContexts().Should().BeEmpty();
     }
 
     [Fact]
@@ -164,12 +139,12 @@ public sealed class UnitTests
         bool wasRefreshableSpyStatusTicked = false;
         RefreshableSpyStatus.Ticked += () => wasRefreshableSpyStatusTicked = true;
 
-        _sut.AddStatus<StackableSpyStatus>(double.PositiveInfinity, null);
-        _sut.AddStatus<DieOnTickStatus>(double.PositiveInfinity, null);
-        _sut.AddStatus<RefreshableSpyStatus>(double.PositiveInfinity, null);
-        _sut.Tick(Const.TickInterval);
+        Sut.AddStatus<StackableSpyStatus>(double.PositiveInfinity, null);
+        Sut.AddStatus<DieOnTickStatus>(double.PositiveInfinity, null);
+        Sut.AddStatus<RefreshableSpyStatus>(double.PositiveInfinity, null);
+        Sut.Tick(Const.TickInterval);
 
-        _sut.IsDead.Should().BeTrue();
+        Sut.IsDead.Should().BeTrue();
         wasStackableSpyStatusTicked.Should().BeTrue();
         wasRefreshableSpyStatusTicked.Should().BeFalse();
     }
@@ -177,25 +152,25 @@ public sealed class UnitTests
     [Fact]
     public void UsingAbilityValidatesItInitiallyThenContinuouslyWhileUsing()
     {
-        var slot = AbilitySlot.Hotbar(_sut.GetInnateHotbarAbilities().Count);
-        _sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
+        var slot = AbilitySlot.Hotbar(Sut.GetInnateHotbarAbilities().Count);
+        Sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
         int initialValidationCount = 0;
         int continuousValidationCount = 0;
         Ability.Instance<SpyAbilityWithUseTime>().ValidatedInitially += _ => initialValidationCount++;
         Ability.Instance<SpyAbilityWithUseTime>().ValidatedContinuously += _ => continuousValidationCount++;
 
-        _sut.SetCommand(new UseAbilityCommand { Slot = slot });
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UseAbilityCommand { Slot = slot });
+        Sut.Tick(Const.TickInterval);
 
         initialValidationCount.Should().Be(1);
         continuousValidationCount.Should().Be(0);
 
-        _sut.Tick(Const.TickInterval);
+        Sut.Tick(Const.TickInterval);
 
         initialValidationCount.Should().Be(1);
         continuousValidationCount.Should().Be(1);
 
-        _sut.Tick(Const.TickInterval);
+        Sut.Tick(Const.TickInterval);
 
         initialValidationCount.Should().Be(1);
         continuousValidationCount.Should().Be(2);
@@ -204,9 +179,9 @@ public sealed class UnitTests
     [Fact]
     public void UsingAbilityWhileAnotherAbilityIsBeingUsedValidatesItStrictlyInitiallyThenNonStrictlyWhileUsing()
     {
-        _sut.AddInnateHotbarAbility<AbilityWithUseTime>();
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        _sut.Tick(Const.TickInterval);
+        Sut.AddInnateHotbarAbility<AbilityWithUseTime>();
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Sut.Tick(Const.TickInterval);
 
         UsingAbilityValidatesItInitiallyThenContinuouslyWhileUsing();
     }
@@ -214,114 +189,114 @@ public sealed class UnitTests
     [Fact]
     public void MovingItemStackFromInventorySlotToAnotherInventorySlotMovesItThereAndMovesExistingStackToSourceSlot()
     {
-        _sut.Inventory.Put<TestItem1>(0, 1);
-        _sut.Inventory.Put<TestItem2>(1, 1);
+        Sut.Inventory.Put<TestItem1>(0, 1);
+        Sut.Inventory.Put<TestItem2>(1, 1);
 
-        _sut.SetCommand(new MoveItemStackCommand { FromIndex = 0, ToIndex = 1 });
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new MoveItemStackCommand { FromIndex = 0, ToIndex = 1 });
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestItem2>(1));
-        _sut.Inventory[1].Should().Be(ItemStack.Of<TestItem1>(1));
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestItem2>(1));
+        Sut.Inventory[1].Should().Be(ItemStack.Of<TestItem1>(1));
     }
 
     [Fact]
     public void MovingItemStackFromEmptyInventorySlotDoesNothing()
     {
-        _sut.SetCommand(new MoveItemStackCommand { FromIndex = 0, ToIndex = 1 });
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new MoveItemStackCommand { FromIndex = 0, ToIndex = 1 });
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().BeNull();
-        _sut.Inventory[1].Should().BeNull();
+        Sut.Inventory[0].Should().BeNull();
+        Sut.Inventory[1].Should().BeNull();
     }
 
     [Fact]
     public void MovingItemStackFromInvalidInventorySlotDoesNothing()
     {
-        _sut.Inventory.Put<TestItem1>(0, 1);
-        _sut.Inventory.Put<TestItem2>(1, 1);
+        Sut.Inventory.Put<TestItem1>(0, 1);
+        Sut.Inventory.Put<TestItem2>(1, 1);
 
-        _sut.SetCommand(new MoveItemStackCommand { FromIndex = -228, ToIndex = 1 });
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new MoveItemStackCommand { FromIndex = -228, ToIndex = 1 });
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestItem1>(1));
-        _sut.Inventory[1].Should().Be(ItemStack.Of<TestItem2>(1));
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestItem1>(1));
+        Sut.Inventory[1].Should().Be(ItemStack.Of<TestItem2>(1));
     }
 
     [Fact]
     public void MovingItemStackToInvalidInventorySlotDoesNothing()
     {
-        _sut.Inventory.Put<TestItem1>(0, 1);
-        _sut.Inventory.Put<TestItem2>(1, 1);
+        Sut.Inventory.Put<TestItem1>(0, 1);
+        Sut.Inventory.Put<TestItem2>(1, 1);
 
-        _sut.SetCommand(new MoveItemStackCommand { FromIndex = 0, ToIndex = int.MaxValue });
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new MoveItemStackCommand { FromIndex = 0, ToIndex = int.MaxValue });
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestItem1>(1));
-        _sut.Inventory[1].Should().Be(ItemStack.Of<TestItem2>(1));
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestItem1>(1));
+        Sut.Inventory[1].Should().Be(ItemStack.Of<TestItem2>(1));
     }
 
     [Fact]
     public void EquippingUnequippableItemStackDoesNothing()
     {
-        _sut.Inventory.Put<TestItem1>(0, 1);
+        Sut.Inventory.Put<TestItem1>(0, 1);
 
-        _sut.SetCommand(new EquipCommand(0));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(0));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestItem1>(1));
-        _sut.EquipmentInventory.Values.WhereNotNull().Should().BeEmpty();
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestItem1>(1));
+        Sut.EquipmentInventory.Values.WhereNotNull().Should().BeEmpty();
     }
 
     [Fact]
     public void EquippingItemStackIntoOccupiedSlotDoesNothing()
     {
-        _sut.Inventory.Put<TestPotion2>(0, 1);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
+        Sut.Inventory.Put<TestPotion2>(0, 1);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
-        _sut.SetCommand(new EquipCommand(0));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(0));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion2>(1));
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(1));
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion2>(1));
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(1));
     }
 
     [Fact]
     public void EquippingItemStackIntoBlockedSlotDoesNothing()
     {
-        _sut.Inventory.Put<TestPotion2>(0, 1);
-        _sut.EquipmentInventory.Put<HatThatMakesYouHatePotions>(EquipmentSlot.Head, 1);
+        Sut.Inventory.Put<TestPotion2>(0, 1);
+        Sut.EquipmentInventory.Put<HatThatMakesYouHatePotions>(EquipmentSlot.Head, 1);
 
-        _sut.SetCommand(new EquipCommand(0));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(0));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion2>(1));
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion2>(1));
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
     }
 
     [Fact]
     public void EquippingItemStackWhenSlotItBlocksIsOccupiedDoesNothing()
     {
-        _sut.Inventory.Put<HatThatMakesYouHatePotions>(0, 1);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
+        Sut.Inventory.Put<HatThatMakesYouHatePotions>(0, 1);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
-        _sut.SetCommand(new EquipCommand(0));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(0));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<HatThatMakesYouHatePotions>(1));
-        _sut.EquipmentInventory[EquipmentSlot.Head].Should().BeNull();
+        Sut.Inventory[0].Should().Be(ItemStack.Of<HatThatMakesYouHatePotions>(1));
+        Sut.EquipmentInventory[EquipmentSlot.Head].Should().BeNull();
     }
 
     [Fact]
     public void EquippingItemStackWhenSlotItBlocksIsBlockedDoesNothing()
     {
-        _sut.Inventory.Put<HatThatMakesYouHatePotions>(0, 1);
-        _sut.EquipmentInventory.Put<SwordThatMakesYouHatePotions>(EquipmentSlot.MainHand, 1);
+        Sut.Inventory.Put<HatThatMakesYouHatePotions>(0, 1);
+        Sut.EquipmentInventory.Put<SwordThatMakesYouHatePotions>(EquipmentSlot.MainHand, 1);
 
-        _sut.SetCommand(new EquipCommand(0));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(0));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<HatThatMakesYouHatePotions>(1));
-        _sut.EquipmentInventory[EquipmentSlot.Head].Should().BeNull();
+        Sut.Inventory[0].Should().Be(ItemStack.Of<HatThatMakesYouHatePotions>(1));
+        Sut.EquipmentInventory[EquipmentSlot.Head].Should().BeNull();
     }
 
     [Theory]
@@ -330,61 +305,61 @@ public sealed class UnitTests
     [InlineData(int.MaxValue)]
     public void EquippingFromEmptyOrNonexistentInventorySlotDoesNothing(int inventorySlot)
     {
-        _sut.SetCommand(new EquipCommand(inventorySlot));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(inventorySlot));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
     }
 
     [Fact]
     public void EquippingToNonexistentEquipmentSlotDoesNothing()
     {
-        _sut.Inventory.Put<TestBoots>(0, 1);
+        Sut.Inventory.Put<TestBoots>(0, 1);
 
-        _sut.SetCommand(new EquipCommand(0));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(0));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestBoots>(1));
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
-        _sut.EquipmentInventory.Should().NotContainKey(EquipmentSlot.Feet);
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestBoots>(1));
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
+        Sut.EquipmentInventory.Should().NotContainKey(EquipmentSlot.Feet);
     }
 
     [Fact]
     public void EquippingItemStackToEmptyEquipmentSlotMovesItToThatSlot()
     {
-        _sut.Inventory.Put<TestPotion1>(0, 1);
+        Sut.Inventory.Put<TestPotion1>(0, 1);
 
-        _sut.SetCommand(new EquipCommand(0));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(0));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().BeNull();
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(1));
+        Sut.Inventory[0].Should().BeNull();
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(1));
     }
 
     [Fact]
     public void EquippingItemStackToEquipmentSlotOccupiedBySameItemEquipsWhatIsPossibleAndLeavesRestInInventory()
     {
-        _sut.Inventory.Put<TestPotion1>(0, 5);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 8);
+        Sut.Inventory.Put<TestPotion1>(0, 5);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 8);
 
-        _sut.SetCommand(new EquipCommand(0));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(0));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(3));
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(10));
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(3));
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(10));
     }
 
     [Fact]
     public void EquippingItemStackToEquipmentSlotOccupiedBySameItemFullyMergesStacksIfPossible()
     {
-        _sut.Inventory.Put<TestPotion1>(0, 5);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 3);
+        Sut.Inventory.Put<TestPotion1>(0, 5);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 3);
 
-        _sut.SetCommand(new EquipCommand(0));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new EquipCommand(0));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(null);
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(8));
+        Sut.Inventory[0].Should().Be(null);
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(8));
     }
 
     [Theory]
@@ -392,58 +367,58 @@ public sealed class UnitTests
     [InlineData(EquipmentSlot.Potion)]
     public void UnequippingItemFromNonexistentOrEmptyEquipmentSlotDoesNothing(EquipmentSlot slot)
     {
-        _sut.SetCommand(new UnequipCommand(slot));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UnequipCommand(slot));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory.WhereNotNull().Should().BeEmpty();
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
+        Sut.Inventory.WhereNotNull().Should().BeEmpty();
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
     }
 
     [Fact]
     public void UnequippingItemWhenInventoryHasNoSpaceDoesNothing()
     {
-        for (int i = 0; i < _sut.Inventory.Count; i++)
-            _sut.Inventory.Put<TestBoots>(i, 1);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
+        for (int i = 0; i < Sut.Inventory.Count; i++)
+            Sut.Inventory.Put<TestBoots>(i, 1);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
-        _sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory.All(it => it == ItemStack.Of<TestBoots>(1)).Should().BeTrue();
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(1));
+        Sut.Inventory.All(it => it == ItemStack.Of<TestBoots>(1)).Should().BeTrue();
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(1));
     }
 
     [Fact]
     public void UnequippingItemFillsAvailableSpaceMergingStacksIfPossible()
     {
-        _sut.Inventory.Put<TestPotion1>(0, 9);
-        _sut.Inventory.Put<TestPotion1>(1, 8);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 5);
+        Sut.Inventory.Put<TestPotion1>(0, 9);
+        Sut.Inventory.Put<TestPotion1>(1, 8);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 5);
 
-        _sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(10));
-        _sut.Inventory[1].Should().Be(ItemStack.Of<TestPotion1>(10));
-        _sut.Inventory[2].Should().Be(ItemStack.Of<TestPotion1>(2));
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(10));
+        Sut.Inventory[1].Should().Be(ItemStack.Of<TestPotion1>(10));
+        Sut.Inventory[2].Should().Be(ItemStack.Of<TestPotion1>(2));
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
     }
 
     [Fact]
     public void UnequippingItemStackWhenInventoryHasInsufficientSpaceFillsAvailableSpaceAndLeavesRemainderEquipped()
     {
-        _sut.Inventory.Put<TestPotion1>(0, 9);
-        _sut.Inventory.Put<TestPotion1>(1, 8);
-        for (int i = 2; i < _sut.Inventory.Count; i++)
-            _sut.Inventory.Put<TestBoots>(i, 1);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 5);
+        Sut.Inventory.Put<TestPotion1>(0, 9);
+        Sut.Inventory.Put<TestPotion1>(1, 8);
+        for (int i = 2; i < Sut.Inventory.Count; i++)
+            Sut.Inventory.Put<TestBoots>(i, 1);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 5);
 
-        _sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory.Take(2).All(it => it == ItemStack.Of<TestPotion1>(10)).Should().BeTrue();
-        _sut.Inventory.Skip(2).All(it => it == ItemStack.Of<TestBoots>(1)).Should().BeTrue();
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(2));
+        Sut.Inventory.Take(2).All(it => it == ItemStack.Of<TestPotion1>(10)).Should().BeTrue();
+        Sut.Inventory.Skip(2).All(it => it == ItemStack.Of<TestBoots>(1)).Should().BeTrue();
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(2));
     }
 
     [Theory]
@@ -453,224 +428,224 @@ public sealed class UnitTests
     [InlineData(int.MaxValue)]
     public void UnequippingItemStackToOccupiedOrNonexistentInventorySlotDoesNothing(int inventorySlot)
     {
-        _sut.Inventory.Put<TestPotion1>(0, 1);
-        _sut.Inventory.Put<TestPotion1>(1, 10);
-        _sut.Inventory.Put<TestPotion2>(2, 1);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
+        Sut.Inventory.Put<TestPotion1>(0, 1);
+        Sut.Inventory.Put<TestPotion1>(1, 10);
+        Sut.Inventory.Put<TestPotion2>(2, 1);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
-        _sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion, inventorySlot));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion, inventorySlot));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(1));
-        _sut.Inventory[1].Should().Be(ItemStack.Of<TestPotion1>(10));
-        _sut.Inventory[2].Should().Be(ItemStack.Of<TestPotion2>(1));
-        _sut.Inventory[3].Should().BeNull();
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(1));
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(1));
+        Sut.Inventory[1].Should().Be(ItemStack.Of<TestPotion1>(10));
+        Sut.Inventory[2].Should().Be(ItemStack.Of<TestPotion2>(1));
+        Sut.Inventory[3].Should().BeNull();
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(1));
     }
 
     [Fact]
     public void UnequippingItemStackToEmptyInventorySlotMovesItThere()
     {
-        _sut.Inventory.Put<TestPotion1>(0, 1);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
+        Sut.Inventory.Put<TestPotion1>(0, 1);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
-        _sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion, 1));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion, 1));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(1));
-        _sut.Inventory[1].Should().Be(ItemStack.Of<TestPotion1>(1));
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(1));
+        Sut.Inventory[1].Should().Be(ItemStack.Of<TestPotion1>(1));
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
     }
 
     [Fact]
     public void UnequippingItemStackToInventorySlotWithInsufficientSpaceMovesWhatPossibleAndKeepsRestEquipped()
     {
-        _sut.Inventory.Put<TestPotion1>(0, 4);
-        _sut.Inventory.Put<TestPotion1>(1, 7);
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 8);
+        Sut.Inventory.Put<TestPotion1>(0, 4);
+        Sut.Inventory.Put<TestPotion1>(1, 7);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 8);
 
-        _sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion, 1));
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion, 1));
+        Sut.Tick(Const.TickInterval);
 
-        _sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(4));
-        _sut.Inventory[1].Should().Be(ItemStack.Of<TestPotion1>(10));
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(5));
+        Sut.Inventory[0].Should().Be(ItemStack.Of<TestPotion1>(4));
+        Sut.Inventory[1].Should().Be(ItemStack.Of<TestPotion1>(10));
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().Be(ItemStack.Of<TestPotion1>(5));
     }
 
     [Fact]
     public void UnitWithoutInnateAbilitiesOrEquippedItemsHasNoAbilityStates()
     {
-        _sut.GetAbilitySlotStates().Should().BeEmpty();
+        Sut.GetAbilitySlotStates().Should().BeEmpty();
     }
 
     [Fact]
     public void AddingInnateAbilitiesAndEquipmentWithAbilitiesAddsAbilitySlotStates()
     {
-        _sut.AddInnateHotbarAbility<SpyAbility>();
-        _sut.EquipmentInventory.Put<SwordWith1SCdAttackAnd10SCdHotbarAbility>(EquipmentSlot.MainHand, 1);
+        Sut.AddInnateHotbarAbility<SpyAbility>();
+        Sut.EquipmentInventory.Put<SwordWith1SCdAttackAnd10SCdHotbarAbility>(EquipmentSlot.MainHand, 1);
 
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith1SCooldown>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability
             .Should().Be(Ability.Instance<SpyAbility>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith10SCooldown>());
     }
 
     [Fact]
     public void AddingInnateAbilityMovesExistingItemAbilityStateToNextSlot()
     {
-        _sut.EquipmentInventory
+        Sut.EquipmentInventory
             .Put<SwordWith1SCdAttackAnd10SCdHotbarAbility>(EquipmentSlot.MainHand, 1);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) } );
-        _sut.Tick(Const.TickInterval);
-        double cooldown = _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown;
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) } );
+        Sut.Tick(Const.TickInterval);
+        double cooldown = Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown;
         cooldown.Should().BePositive();
 
-        _sut.AddInnateHotbarAbility<SpyAbility>();
+        Sut.AddInnateHotbarAbility<SpyAbility>();
 
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability
             .Should().Be(Ability.Instance<SpyAbility>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown
             .Should().Be(0);
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith10SCooldown>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown
             .Should().Be(cooldown);
     }
 
     [Fact]
     public void RemovingInnateAbilityMovesExistingItemAbilityStateToPrevSlot()
     {
-        _sut.AddInnateHotbarAbility<SpyAbility>();
-        _sut.EquipmentInventory
+        Sut.AddInnateHotbarAbility<SpyAbility>();
+        Sut.EquipmentInventory
             .Put<SwordWith1SCdAttackAnd10SCdHotbarAbility>(EquipmentSlot.MainHand, 1);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(1) } );
-        _sut.Tick(Const.TickInterval);
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability.Should().Be(Ability.Instance<AbilityWith10SCooldown>());
-        double cooldown = _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown;
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(1) } );
+        Sut.Tick(Const.TickInterval);
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability.Should().Be(Ability.Instance<AbilityWith10SCooldown>());
+        double cooldown = Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown;
         cooldown.Should().BePositive();
 
-        _sut.RemoveInnateHotbarAbility<SpyAbility>();
+        Sut.RemoveInnateHotbarAbility<SpyAbility>();
 
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability.Should().Be(Ability.Instance<AbilityWith10SCooldown>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown.Should().Be(cooldown);
-        _sut.GetAbilitySlotStates().Should().NotContainKey(AbilitySlot.Hotbar(1));
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability.Should().Be(Ability.Instance<AbilityWith10SCooldown>());
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown.Should().Be(cooldown);
+        Sut.GetAbilitySlotStates().Should().NotContainKey(AbilitySlot.Hotbar(1));
     }
 
     [Fact]
     public void AddedItemAttackReplacesExistingInnateAttackWithCooldownCarryingOver()
     {
-        _sut.SetInnateSpecialAbility<AbilityWith10SCooldown>(AbilitySlot.Attack);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack });
-        _sut.Tick(Const.TickInterval);
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
+        Sut.SetInnateSpecialAbility<AbilityWith10SCooldown>(AbilitySlot.Attack);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack });
+        Sut.Tick(Const.TickInterval);
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith10SCooldown>());
-        double cooldown = _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
+        double cooldown = Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
         cooldown.Should().BePositive();
 
-        _sut.EquipmentInventory
+        Sut.EquipmentInventory
             .Put<SwordWith1SCdAttackAnd10SCdHotbarAbility>(EquipmentSlot.MainHand, 1);
 
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith1SCooldown>());
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(cooldown);
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(cooldown);
     }
 
     [Fact]
     public void RemovedItemAttackIsReplacedByExistingInnateAttackWithCooldownCarryingOver()
     {
-        _sut.SetInnateSpecialAbility<AbilityWith10SCooldown>(AbilitySlot.Attack);
-        _sut.EquipmentInventory
+        Sut.SetInnateSpecialAbility<AbilityWith10SCooldown>(AbilitySlot.Attack);
+        Sut.EquipmentInventory
             .Put<SwordWith1SCdAttackAnd10SCdHotbarAbility>(EquipmentSlot.MainHand, 1);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack });
-        _sut.Tick(Const.TickInterval);
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack });
+        Sut.Tick(Const.TickInterval);
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith1SCooldown>());
-        double cooldown = _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
+        double cooldown = Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
         cooldown.Should().BePositive();
 
-        _sut.EquipmentInventory.Remove(EquipmentSlot.MainHand);
+        Sut.EquipmentInventory.Remove(EquipmentSlot.MainHand);
 
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith10SCooldown>());
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(cooldown);
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(cooldown);
     }
 
     [Fact]
     public void AddedInnateAttackDoesNotReplaceExistingItemAttack()
     {
-        _sut.EquipmentInventory
+        Sut.EquipmentInventory
             .Put<SwordWith1SCdAttackAnd10SCdHotbarAbility>(EquipmentSlot.MainHand, 1);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack });
-        _sut.Tick(Const.TickInterval);
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack });
+        Sut.Tick(Const.TickInterval);
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith1SCooldown>());
-        double cooldown = _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
+        double cooldown = Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
         cooldown.Should().BePositive();
 
-        _sut.SetInnateSpecialAbility<AbilityWith10SCooldown>(AbilitySlot.Attack);
+        Sut.SetInnateSpecialAbility<AbilityWith10SCooldown>(AbilitySlot.Attack);
 
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith1SCooldown>());
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(cooldown);
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(cooldown);
     }
 
     [Fact]
     public void AddingInnateAbilityDoesNotChangeExistingSlotCooldowns()
     {
-        _sut.SetInnateSpecialAbility<AbilityWith1SCooldown>(AbilitySlot.Attack);
-        _sut.AddInnateHotbarAbility<AbilityWith10SCooldown>();
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack } );
-        _sut.Tick(Const.TickInterval);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) } );
-        _sut.Tick(Const.TickInterval);
-        double attackCd = _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
-        double hotbarCd = _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown;
+        Sut.SetInnateSpecialAbility<AbilityWith1SCooldown>(AbilitySlot.Attack);
+        Sut.AddInnateHotbarAbility<AbilityWith10SCooldown>();
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack } );
+        Sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) } );
+        Sut.Tick(Const.TickInterval);
+        double attackCd = Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
+        double hotbarCd = Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown;
         attackCd.Should().BePositive();
         hotbarCd.Should().BePositive();
 
-        _sut.AddInnateHotbarAbility<SpyAbility>();
+        Sut.AddInnateHotbarAbility<SpyAbility>();
 
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(attackCd);
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown.Should().Be(hotbarCd);
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(attackCd);
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown.Should().Be(hotbarCd);
     }
 
     [Fact]
     public void RemovingInnateAbilityDoesNotChangeExistingSlotCooldowns()
     {
-        _sut.SetInnateSpecialAbility<AbilityWith1SCooldown>(AbilitySlot.Attack);
-        _sut.AddInnateHotbarAbility<AbilityWith10SCooldown>();
-        _sut.AddInnateHotbarAbility<SpyAbility>();
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack } );
-        _sut.Tick(Const.TickInterval);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) } );
-        _sut.Tick(Const.TickInterval);
-        double attackCd = _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
-        double hotbarCd = _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown;
+        Sut.SetInnateSpecialAbility<AbilityWith1SCooldown>(AbilitySlot.Attack);
+        Sut.AddInnateHotbarAbility<AbilityWith10SCooldown>();
+        Sut.AddInnateHotbarAbility<SpyAbility>();
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Attack } );
+        Sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) } );
+        Sut.Tick(Const.TickInterval);
+        double attackCd = Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown;
+        double hotbarCd = Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown;
         attackCd.Should().BePositive();
         hotbarCd.Should().BePositive();
 
-        _sut.RemoveInnateHotbarAbility<SpyAbility>();
+        Sut.RemoveInnateHotbarAbility<SpyAbility>();
 
-        _sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(attackCd);
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown.Should().Be(hotbarCd);
+        Sut.GetAbilitySlotState(AbilitySlot.Attack).Required().Cooldown.Should().Be(attackCd);
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown.Should().Be(hotbarCd);
     }
 
     [Theory]
     [MemberData(nameof(AddingAbilityResetsAbilityUseProgressAndCommandsData))]
     public void AddingAbilityResetsAbilityUseProgressAndCommands(Action<TestUnit> addAbility)
     {
-        _sut.AddInnateHotbarAbility<AbilityWithUseTime>();
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        _sut.Tick(Const.TickInterval);
-        _sut.AbilityUseProgress.Required().Slot.Should().Be(AbilitySlot.Hotbar(0));
-        _sut.GetCommands().Should().NotBeEmpty();
+        Sut.AddInnateHotbarAbility<AbilityWithUseTime>();
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Sut.Tick(Const.TickInterval);
+        Sut.AbilityUseProgress.Required().Slot.Should().Be(AbilitySlot.Hotbar(0));
+        Sut.GetCommands().Should().NotBeEmpty();
 
-        addAbility(_sut);
+        addAbility(Sut);
 
-        _sut.AbilityUseProgress.Should().BeNull();
-        _sut.GetCommands().Should().BeEmpty();
+        Sut.AbilityUseProgress.Should().BeNull();
+        Sut.GetCommands().Should().BeEmpty();
     }
 
     public static List<object[]> AddingAbilityResetsAbilityUseProgressAndCommandsData =
@@ -689,103 +664,103 @@ public sealed class UnitTests
     [Fact]
     public void AddingInnateHotbarAbilityThatIsSameAsExistingItemHotbarAbilityMovesThatAbilityStateToFirstSlot()
     {
-        _sut.EquipmentInventory.Put<SwordWith1SAnd10SCdHotbarAbilities>(EquipmentSlot.MainHand, 1);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(1) } );
-        _sut.Tick(Const.TickInterval);
-        double cooldown = _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown;
+        Sut.EquipmentInventory.Put<SwordWith1SAnd10SCdHotbarAbilities>(EquipmentSlot.MainHand, 1);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(1) } );
+        Sut.Tick(Const.TickInterval);
+        double cooldown = Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown;
         cooldown.Should().BePositive();
 
-        _sut.AddInnateHotbarAbility<AbilityWith10SCooldown>();
+        Sut.AddInnateHotbarAbility<AbilityWith10SCooldown>();
 
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability.Should().Be(Ability.Instance<AbilityWith10SCooldown>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown.Should().Be(cooldown);
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability.Should().Be(Ability.Instance<AbilityWith1SCooldown>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown.Should().Be(0);
-        _sut.GetAbilitySlotStates().Should().NotContainKey(AbilitySlot.Hotbar(2));
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability.Should().Be(Ability.Instance<AbilityWith10SCooldown>());
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown.Should().Be(cooldown);
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability.Should().Be(Ability.Instance<AbilityWith1SCooldown>());
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown.Should().Be(0);
+        Sut.GetAbilitySlotStates().Should().NotContainKey(AbilitySlot.Hotbar(2));
     }
 
     [Fact]
     public void RemovingInnateHotbarAbilityThatIsSameAsExistingItemHotbarAbilityMovesThatAbilityStateAfterInnates()
     {
-        _sut.AddInnateHotbarAbility<AbilityWith10SCooldown>();
-        _sut.AddInnateHotbarAbility<SpyAbility>();
-        _sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
-        _sut.EquipmentInventory.Put<SwordWith1SCdAttackAnd10SCdHotbarAbility>(EquipmentSlot.MainHand, 1);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) } );
-        _sut.Tick(Const.TickInterval);
-        double cooldown = _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown;
+        Sut.AddInnateHotbarAbility<AbilityWith10SCooldown>();
+        Sut.AddInnateHotbarAbility<SpyAbility>();
+        Sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
+        Sut.EquipmentInventory.Put<SwordWith1SCdAttackAnd10SCdHotbarAbility>(EquipmentSlot.MainHand, 1);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) } );
+        Sut.Tick(Const.TickInterval);
+        double cooldown = Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown;
         cooldown.Should().BePositive();
 
-        _sut.RemoveInnateHotbarAbility<AbilityWith10SCooldown>();
+        Sut.RemoveInnateHotbarAbility<AbilityWith10SCooldown>();
 
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Ability
             .Should().Be(Ability.Instance<SpyAbility>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(0)).Required().Cooldown
             .Should().Be(0);
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Ability
             .Should().Be(Ability.Instance<SpyAbilityWithUseTime>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(1)).Required().Cooldown
             .Should().Be(0);
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(2)).Required().Ability
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(2)).Required().Ability
             .Should().Be(Ability.Instance<AbilityWith10SCooldown>());
-        _sut.GetAbilitySlotState(AbilitySlot.Hotbar(2)).Required().Cooldown
+        Sut.GetAbilitySlotState(AbilitySlot.Hotbar(2)).Required().Cooldown
             .Should().Be(cooldown);
-        _sut.GetAbilitySlotStates().Should().NotContainKey(AbilitySlot.Hotbar(3));
+        Sut.GetAbilitySlotStates().Should().NotContainKey(AbilitySlot.Hotbar(3));
     }
 
     [Fact]
     public void AddingInnateAbilityWithPassiveStatusAddsThatStatus()
     {
-        _sut.AddInnateHotbarAbility<TestPassiveAbility>();
-        _sut.GetStatusContexts().Values.Single().Status.Should().BeOfType<TestAbilityPassiveStatus>();
+        Sut.AddInnateHotbarAbility<TestPassiveAbility>();
+        Sut.GetStatusContexts().Values.Single().Status.Should().BeOfType<TestAbilityPassiveStatus>();
     }
 
     [Fact]
     public void RemovingInnateAbilityWithPassiveStatusRemovesThatStatus()
     {
-        _sut.AddInnateHotbarAbility<TestPassiveAbility>();
-        _sut.RemoveInnateHotbarAbility<TestPassiveAbility>();
-        _sut.GetStatusContexts().Should().BeEmpty();
+        Sut.AddInnateHotbarAbility<TestPassiveAbility>();
+        Sut.RemoveInnateHotbarAbility<TestPassiveAbility>();
+        Sut.GetStatusContexts().Should().BeEmpty();
     }
 
     [Fact]
     public void AddingAttackWithPassiveStatusAddsThatStatus()
     {
-        _sut.SetInnateSpecialAbility<TestPassiveAbility>(AbilitySlot.Attack);
-        _sut.GetStatusContexts().Values.Single().Status.Should().BeOfType<TestAbilityPassiveStatus>();
+        Sut.SetInnateSpecialAbility<TestPassiveAbility>(AbilitySlot.Attack);
+        Sut.GetStatusContexts().Values.Single().Status.Should().BeOfType<TestAbilityPassiveStatus>();
     }
 
     [Fact]
     public void RemovingAttackWithPassiveStatusRemovesThatStatus()
     {
-        _sut.SetInnateSpecialAbility<TestPassiveAbility>(AbilitySlot.Attack);
-        _sut.RemoveInnateSpecialAbility(AbilitySlot.Attack);
-        _sut.GetStatusContexts().Should().BeEmpty();
+        Sut.SetInnateSpecialAbility<TestPassiveAbility>(AbilitySlot.Attack);
+        Sut.RemoveInnateSpecialAbility(AbilitySlot.Attack);
+        Sut.GetStatusContexts().Should().BeEmpty();
     }
 
     [Fact]
     public void AddingAbilityPassiveStatusManuallyThrows()
     {
-        FluentActions.Invoking(() => _sut.AddStatus<TestAbilityPassiveStatus>(double.PositiveInfinity, null))
+        FluentActions.Invoking(() => Sut.AddStatus<TestAbilityPassiveStatus>(double.PositiveInfinity, null))
             .Should().Throw<InvalidOperationException>();
     }
 
     [Fact]
     public void RemovingAbilityPassiveStatusManuallyThrows()
     {
-        _sut.AddInnateHotbarAbility<TestPassiveAbility>();
+        Sut.AddInnateHotbarAbility<TestPassiveAbility>();
 
-        FluentActions.Invoking(() => _sut.RemoveAllStatuses<TestAbilityPassiveStatus>())
+        FluentActions.Invoking(() => Sut.RemoveAllStatuses<TestAbilityPassiveStatus>())
             .Should().Throw<InvalidOperationException>();
     }
 
     [Fact]
     public void AddingThenRemovingStatusThatSetsMaxManaTo0SetsCurrentManaTo0()
     {
-        _sut.AddStatus<StatusThatSetsMaxManaTo0>(10, null);
-        _sut.RemoveAllStatuses<StatusThatSetsMaxManaTo0>();
+        Sut.AddStatus<StatusThatSetsMaxManaTo0>(10, null);
+        Sut.RemoveAllStatuses<StatusThatSetsMaxManaTo0>();
 
-        _sut[Stat.CurrentMana].Should().Be(0);
+        Sut[Stat.CurrentMana].Should().Be(0);
     }
 
     [Fact]
@@ -796,12 +771,12 @@ public sealed class UnitTests
         bool wasRefreshableSpyStatusTicked = false;
         RefreshableSpyStatus.Ticked += () => wasRefreshableSpyStatusTicked = true;
 
-        _sut.AddStatus<StackableSpyStatus>(double.PositiveInfinity, null);
-        _sut.AddStatus<StatusThatRemovesAllStatusesOnTick>(double.PositiveInfinity, null);
-        _sut.AddStatus<RefreshableSpyStatus>(double.PositiveInfinity, null);
-        _sut.Tick(Const.TickInterval);
+        Sut.AddStatus<StackableSpyStatus>(double.PositiveInfinity, null);
+        Sut.AddStatus<StatusThatRemovesAllStatusesOnTick>(double.PositiveInfinity, null);
+        Sut.AddStatus<RefreshableSpyStatus>(double.PositiveInfinity, null);
+        Sut.Tick(Const.TickInterval);
 
-        _sut.GetStatusContexts().Should().BeEmpty();
+        Sut.GetStatusContexts().Should().BeEmpty();
         wasStackableSpyStatusTicked.Should().BeTrue();
         wasRefreshableSpyStatusTicked.Should().BeFalse();
     }
@@ -809,19 +784,19 @@ public sealed class UnitTests
     [Fact]
     public void AddingStatusThatSetsMoveSpeedBelowMinAndAttackSpeedAboveMaxSetsMoveSpeedToMinAndAttackSpeedToMax()
     {
-        _sut.AddStatus<StatusThatSetsMoveSpeedBelowMinAndAttackSpeedAboveMax>(double.PositiveInfinity, null);
+        Sut.AddStatus<StatusThatSetsMoveSpeedBelowMinAndAttackSpeedAboveMax>(double.PositiveInfinity, null);
 
-        _sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
-        _sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
+        Sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
+        Sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
     }
 
     [Fact]
     public void AddingStatusThatCeilsMoveSpeedBelowMinAndFloorsAttackSpeedAboveMaxSetsMoveSpeedToMinAndAttackSpeedToMax()
     {
-        _sut.AddStatus<StatusThatCeilsMoveSpeedBelowMinAndFloorsAttackSpeedAboveMax>(double.PositiveInfinity, null);
+        Sut.AddStatus<StatusThatCeilsMoveSpeedBelowMinAndFloorsAttackSpeedAboveMax>(double.PositiveInfinity, null);
 
-        _sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
-        _sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
+        Sut[Stat.MoveSpeed].Should().Be(Unit.DefaultStatBounds[Stat.MoveSpeed].Min);
+        Sut[Stat.AttackSpeed].Should().Be(Unit.DefaultStatBounds[Stat.AttackSpeed].Max);
     }
 
     [Fact]
@@ -829,8 +804,8 @@ public sealed class UnitTests
     {
         AbilityContext? usedContext = null;
         Ability.Instance<SpyAbilityWithUseTime>().Used += context => usedContext = context;
-        _sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
-        _sut.SetCommand
+        Sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
+        Sut.SetCommand
         (
             new UseAbilityCommand
             {
@@ -839,7 +814,7 @@ public sealed class UnitTests
             }
         );
 
-        _sut.SetCommand
+        Sut.SetCommand
         (
             new UseAbilityCommand
             {
@@ -848,7 +823,7 @@ public sealed class UnitTests
             }
         );
 
-        Ticker.Tick(_sut.Tick).WithDefaultInterval().ForAtLeast(1);
+        Ticker.Tick(Sut.Tick).WithDefaultInterval().ForAtLeast(1);
         usedContext.Required().Target.Position.Should().Be(Vector2.UnitY);
     }
 
@@ -857,8 +832,8 @@ public sealed class UnitTests
     {
         AbilityContext? usedContext = null;
         Ability.Instance<SpyAbilityWithUseTime>().Used += context => usedContext = context;
-        _sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
-        _sut.SetCommand
+        Sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
+        Sut.SetCommand
         (
             new UseAbilityCommand
             {
@@ -866,11 +841,11 @@ public sealed class UnitTests
                 Target = new AbilityTargetSnapshot { Position = Vector2.UnitX }
             }
         );
-        _sut.Tick(Const.TickInterval);
-        _sut.AbilityUseProgress.Required().Slot.Should().Be(AbilitySlot.Hotbar(0));
-        _sut.AbilityUseProgress.ElapsedTime.Should().BePositive();
+        Sut.Tick(Const.TickInterval);
+        Sut.AbilityUseProgress.Required().Slot.Should().Be(AbilitySlot.Hotbar(0));
+        Sut.AbilityUseProgress.ElapsedTime.Should().BePositive();
 
-        _sut.SetCommand
+        Sut.SetCommand
         (
             new UseAbilityCommand
             {
@@ -879,9 +854,9 @@ public sealed class UnitTests
             }
         );
 
-        _sut.AbilityUseProgress.Required().Slot.Should().Be(AbilitySlot.Hotbar(0));
-        _sut.AbilityUseProgress.ElapsedTime.Should().BePositive();
-        Ticker.Tick(_sut.Tick).WithDefaultInterval().ForAtLeast(1);
+        Sut.AbilityUseProgress.Required().Slot.Should().Be(AbilitySlot.Hotbar(0));
+        Sut.AbilityUseProgress.ElapsedTime.Should().BePositive();
+        Ticker.Tick(Sut.Tick).WithDefaultInterval().ForAtLeast(1);
         usedContext.Required().Target.Position.Should().Be(Vector2.UnitX);
     }
 
@@ -890,19 +865,19 @@ public sealed class UnitTests
     {
         AbilityContext? usedContext = null;
         Ability.Instance<SpyAbilityWithUseTime>().Used += context => usedContext = context;
-        _sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
-        _sut.SetCommand
+        Sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
+        Sut.SetCommand
         (
             new UseAbilityCommand
             {
                 Slot = AbilitySlot.Hotbar(0),
                 Target = new AbilityTargetSnapshot { Position = Vector2.UnitX } }
         );
-        _sut.Tick(Const.TickInterval);
-        _sut.AbilityUseProgress.Required().Slot.Should().Be(AbilitySlot.Hotbar(0));
-        _sut.AbilityUseProgress.ElapsedTime.Should().BePositive();
+        Sut.Tick(Const.TickInterval);
+        Sut.AbilityUseProgress.Required().Slot.Should().Be(AbilitySlot.Hotbar(0));
+        Sut.AbilityUseProgress.ElapsedTime.Should().BePositive();
 
-        _sut.SetCommand
+        Sut.SetCommand
         (
             new UseAbilityCommand
             {
@@ -912,9 +887,9 @@ public sealed class UnitTests
             }
         );
 
-        Ticker.Tick(_sut.Tick).WithDefaultInterval().ForAtLeast(1);
+        Ticker.Tick(Sut.Tick).WithDefaultInterval().ForAtLeast(1);
         usedContext.Required().Target.Position.Should().Be(Vector2.UnitX);
-        Ticker.Tick(_sut.Tick).WithDefaultInterval().ForAtLeast(1);
+        Ticker.Tick(Sut.Tick).WithDefaultInterval().ForAtLeast(1);
         usedContext.Required().Target.Position.Should().Be(Vector2.UnitY);
     }
 
@@ -925,10 +900,10 @@ public sealed class UnitTests
         AbilityContext? continuousValidationContext = null;
         Ability.Instance<SpyAbilityWithUseTime>().ValidatedInitially += c => initialValidationContext = c;
         Ability.Instance<SpyAbilityWithUseTime>().ValidatedContinuously += c => continuousValidationContext = c;
-        _sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
+        Sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
 
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        Ticker.Tick(_sut.Tick).WithDefaultInterval().ForAtLeast(1);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Ticker.Tick(Sut.Tick).WithDefaultInterval().ForAtLeast(1);
 
         initialValidationContext.Required().UserStatsAtTakeEffect.Should().BeEmpty();
         continuousValidationContext.Required().UserStatsAtTakeEffect.Should().BeEmpty();
@@ -939,14 +914,14 @@ public sealed class UnitTests
     {
         AbilityContext? context = null;
         Ability.Instance<SpyAbilityWithUseTime>().Used += c => context = c;
-        _sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
+        Sut.AddInnateHotbarAbility<SpyAbilityWithUseTime>();
 
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        _sut.Tick(Const.TickInterval);
-        _sut.AddStatus<StatusThatSetsMaxManaTo0>(1, null);
-        Ticker.Tick(_sut.Tick).WithDefaultInterval().ForAtLeast(2);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Sut.Tick(Const.TickInterval);
+        Sut.AddStatus<StatusThatSetsMaxManaTo0>(1, null);
+        Ticker.Tick(Sut.Tick).WithDefaultInterval().ForAtLeast(2);
 
-        _sut.GetStatusContexts().Should().BeEmpty();
+        Sut.GetStatusContexts().Should().BeEmpty();
         // Despite the status expiring, the context should still capture the modified stat.
         context.Required().UserStatsAtTakeEffect[Stat.MaxMana].Should().Be(0);
     }
@@ -954,59 +929,59 @@ public sealed class UnitTests
     [Fact]
     public void CallingConsumeItemFromInnateAbilityThrows()
     {
-        _sut.AddInnateHotbarAbility<ConsumeItemAbility>();
+        Sut.AddInnateHotbarAbility<ConsumeItemAbility>();
 
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        _sut.Invoking(it => it.Tick(Const.TickInterval)).Should().Throw<InvalidOperationException>();
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Sut.Invoking(it => it.Tick(Const.TickInterval)).Should().Throw<InvalidOperationException>();
     }
 
     [Fact]
     public void CallingConsumeItemFromAbilityOfStackOfManyItemsDecrementsStackCount()
     {
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 5);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 5);
 
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Sut.Tick(Const.TickInterval);
 
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Required().Count.Should().Be(4);
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Required().Count.Should().Be(4);
     }
 
     [Fact]
     public void CallingConsumeItemFromAbilityOfStackOfSingleItemRemovesStack()
     {
-        _sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
+        Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        _sut.Tick(Const.TickInterval);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Sut.Tick(Const.TickInterval);
 
-        _sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
+        Sut.EquipmentInventory[EquipmentSlot.Potion].Should().BeNull();
     }
 
     [Fact]
     public void CallingConsumeItemTwiceThrows()
     {
-        _sut.EquipmentInventory.Put<ConsumeItemTwicePotion>(EquipmentSlot.Potion, 5);
+        Sut.EquipmentInventory.Put<ConsumeItemTwicePotion>(EquipmentSlot.Potion, 5);
 
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        _sut.Invoking(it => it.Tick(Const.TickInterval)).Should().Throw<InvalidOperationException>();
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Sut.Invoking(it => it.Tick(Const.TickInterval)).Should().Throw<InvalidOperationException>();
     }
 
     [Fact]
     public void CallingConsumeItemDuringValidationThrows()
     {
-        _sut.EquipmentInventory.Put<ConsumeItemDuringValidationPotion>(EquipmentSlot.Potion, 5);
+        Sut.EquipmentInventory.Put<ConsumeItemDuringValidationPotion>(EquipmentSlot.Potion, 5);
 
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        _sut.Invoking(it => it.Tick(Const.TickInterval)).Should().Throw<InvalidOperationException>();
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Sut.Invoking(it => it.Tick(Const.TickInterval)).Should().Throw<InvalidOperationException>();
         ConsumeItemDuringValidationAbility.DidValidationPass.Should().BeFalse();
     }
 
     [Fact]
     public void CallingConsumeItemFromStatusTickThrows()
     {
-        _sut.EquipmentInventory.Put<ConsumeItemOnStatusTickPotion>(EquipmentSlot.Potion, 5);
-        _sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
-        _sut.Invoking(it => Ticker.Tick(it.Tick).WithDefaultInterval().ForAtLeast(1))
+        Sut.EquipmentInventory.Put<ConsumeItemOnStatusTickPotion>(EquipmentSlot.Potion, 5);
+        Sut.SetCommand(new UseAbilityCommand { Slot = AbilitySlot.Hotbar(0) });
+        Sut.Invoking(it => Ticker.Tick(it.Tick).WithDefaultInterval().ForAtLeast(1))
             .Should().Throw<InvalidOperationException>();
     }
 }
