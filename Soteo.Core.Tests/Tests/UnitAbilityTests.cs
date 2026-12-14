@@ -271,7 +271,7 @@ public sealed class UnitAbilityTests : UnitTestBase
     }
 
     [Theory]
-    [MemberData(nameof(AddingAbilityResetsAbilityUseProgressAndCommandsData))] // todo document conventions regarding MemberData
+    [MemberData(nameof(AddingAbilityResetsAbilityUseProgressAndCommandsData))]
     public void AddingAbilityResetsAbilityUseProgressAndCommands(Action<TestUnit> addAbility)
     {
         Sut.AddInnateHotbarAbility<AbilityWithUseTime>();

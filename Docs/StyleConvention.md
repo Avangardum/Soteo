@@ -238,6 +238,12 @@ Indentation: 4 spaces.
 The default units are: meter, degree, second and their derivatives.
 Prefer using default units where practical. Don't specify default units in names. Specify non-default units in names.
 
+## Testing
+
+When using the XUnit's `[MemberData]` attribute, put the data member after the test and give it the same name
+as the test with the `Data` suffix. If the data member is reused across multiple tests and can be given a descriptive
+name, ignore this rule.
+
 ## Miscellaneous
 
 Acronyms (including 2-letter ones) follow the same naming rules as if they were regular words
