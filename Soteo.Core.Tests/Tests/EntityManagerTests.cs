@@ -1,10 +1,3 @@
-using AwesomeAssertions;
-using NSubstitute;
-using Soteo.Core.Abilities;
-using Soteo.Core.Entities;
-using Soteo.Core.Entities.Projectiles;
-using Soteo.Core.Entities.Units;
-using Soteo.Core.Snapshots;
 using ICamera = Soteo.Core.Client.ICamera;
 using IEntityNodeManager = Soteo.Core.Entities.IEntityNodeManager;
 

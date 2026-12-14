@@ -1,4 +1,3 @@
-using Soteo.Core.Entities.Units;
 using Soteo.Core.Statuses;
 
 namespace Soteo.Core.Tests.Helpers;

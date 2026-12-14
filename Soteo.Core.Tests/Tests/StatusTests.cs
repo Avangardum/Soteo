@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using Soteo.Core.Statuses;
 
 namespace Soteo.Core.Tests.Tests;

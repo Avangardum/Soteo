@@ -1,6 +1,5 @@
 using Soteo.Core;
 using Soteo.Core.Client;
-using Soteo.Core.Entities;
 
 namespace Soteo.Main.Gameplay;
 

@@ -1,6 +1,3 @@
-using AwesomeAssertions;
-using Soteo.Core.Items;
-
 namespace Soteo.Core.Tests.Tests;
 
 public sealed class ItemTests

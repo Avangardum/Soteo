@@ -1,7 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using NSubstitute;
-using Soteo.Core.Entities;
-using Soteo.Core.Entities.Units;
 
 namespace Soteo.Core.Tests.Helpers;
 

@@ -1,8 +1,3 @@
-using AwesomeAssertions;
-using Soteo.Core.Entities.Units;
-using Soteo.Core.Items;
-using Soteo.Core.Tests.Helpers;
-
 namespace Soteo.Core.Tests.Tests;
 
 public sealed class InventoryTests

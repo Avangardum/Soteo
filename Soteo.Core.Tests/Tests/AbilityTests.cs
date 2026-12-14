@@ -1,9 +1,3 @@
-using AwesomeAssertions;
-using NSubstitute;
-using Soteo.Core.Abilities;
-using Soteo.Core.Entities.Units;
-using Soteo.Core.Tests.Helpers;
-
 namespace Soteo.Core.Tests.Tests;
 
 public sealed class AbilityTests

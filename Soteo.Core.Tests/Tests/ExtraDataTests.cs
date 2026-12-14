@@ -1,4 +1,3 @@
-using AwesomeAssertions;
 using Soteo.Core.Serialization;
 
 namespace Soteo.Core.Tests.Tests;

@@ -1,11 +1,6 @@
-using AwesomeAssertions;
-using NSubstitute;
 using Soteo.Core.Campaign;
-using Soteo.Core.Commands;
-using Soteo.Core.Entities;
 using Soteo.Core.PacketHandlers.Gameplay.Command;
 using Soteo.Core.Packets.Commands;
-using Soteo.Core.Tests.Helpers;
 
 namespace Soteo.Core.Tests.Tests;
 

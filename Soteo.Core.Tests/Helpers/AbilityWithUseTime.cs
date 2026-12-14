@@ -1,5 +1,3 @@
-using Soteo.Core.Abilities;
-
 namespace Soteo.Core.Tests.Helpers;
 
 public class AbilityWithUseTime : Ability
