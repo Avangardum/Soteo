@@ -9,5 +9,6 @@ script = ExtResource("2")
 z_index = -10
 
 [node name="Entities" type="Node2D" parent="." unique_id=1555073214]
+y_sort_enabled = true
 
 [node name="Ui" type="CanvasLayer" parent="." unique_id=589592613]

@@ -84,7 +84,7 @@ Copy `CampaignServer` 4 times using the copy button and name new configurations 
 
 `NoScroll=true` disables camera scrolling by holding the mouse at the edge of the
 screen, because this can be annoying when switching between several clients. You can drag the camera by holding the
-mouse wheel or you can remove this if you wish.
+mouse wheel, or you can remove this option.
 
 Create a `Multi-Launch` configuration named `All` and add all the previous configurations to it. Run it.
 
