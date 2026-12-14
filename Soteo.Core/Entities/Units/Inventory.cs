@@ -95,9 +95,6 @@ public class Inventory : IReadOnlyList<ItemStack?>
         return existingStack;
     }
 
-    public ItemStack? Put<T>(int slot, long count) where T : Item, new() =>
-        Put(slot, ItemStack.Of<T>(count));
-
     public ItemStack? Remove(int slot)
     {
         ItemStack? result = _stacks[slot];

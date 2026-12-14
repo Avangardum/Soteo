@@ -5,8 +5,8 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void MovingItemStackFromInventorySlotToAnotherInventorySlotMovesItThereAndMovesExistingStackToSourceSlot()
     {
-        Sut.Inventory.Put<TestItem1>(0, 1);
-        Sut.Inventory.Put<TestItem2>(1, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestItem1>(1));
+        Sut.Inventory.Put(1, ItemStack.Of<TestItem2>(1));
 
         Sut.SetCommand(new MoveItemStackCommand { FromIndex = 0, ToIndex = 1 });
         Sut.Tick(Const.TickInterval);
@@ -28,8 +28,8 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void MovingItemStackFromInvalidInventorySlotDoesNothing()
     {
-        Sut.Inventory.Put<TestItem1>(0, 1);
-        Sut.Inventory.Put<TestItem2>(1, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestItem1>(1));
+        Sut.Inventory.Put(1, ItemStack.Of<TestItem2>(1));
 
         Sut.SetCommand(new MoveItemStackCommand { FromIndex = -228, ToIndex = 1 });
         Sut.Tick(Const.TickInterval);
@@ -41,8 +41,8 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void MovingItemStackToInvalidInventorySlotDoesNothing()
     {
-        Sut.Inventory.Put<TestItem1>(0, 1);
-        Sut.Inventory.Put<TestItem2>(1, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestItem1>(1));
+        Sut.Inventory.Put(1, ItemStack.Of<TestItem2>(1));
 
         Sut.SetCommand(new MoveItemStackCommand { FromIndex = 0, ToIndex = int.MaxValue });
         Sut.Tick(Const.TickInterval);
@@ -54,7 +54,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void EquippingUnequippableItemStackDoesNothing()
     {
-        Sut.Inventory.Put<TestItem1>(0, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestItem1>(1));
 
         Sut.SetCommand(new EquipCommand(0));
         Sut.Tick(Const.TickInterval);
@@ -66,7 +66,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void EquippingItemStackIntoOccupiedSlotDoesNothing()
     {
-        Sut.Inventory.Put<TestPotion2>(0, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion2>(1));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
         Sut.SetCommand(new EquipCommand(0));
@@ -79,7 +79,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void EquippingItemStackIntoBlockedSlotDoesNothing()
     {
-        Sut.Inventory.Put<TestPotion2>(0, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion2>(1));
         Sut.EquipmentInventory.Put<HatThatMakesYouHatePotions>(EquipmentSlot.Head, 1);
 
         Sut.SetCommand(new EquipCommand(0));
@@ -92,7 +92,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void EquippingItemStackWhenSlotItBlocksIsOccupiedDoesNothing()
     {
-        Sut.Inventory.Put<HatThatMakesYouHatePotions>(0, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<HatThatMakesYouHatePotions>(1));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
         Sut.SetCommand(new EquipCommand(0));
@@ -105,7 +105,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void EquippingItemStackWhenSlotItBlocksIsBlockedDoesNothing()
     {
-        Sut.Inventory.Put<HatThatMakesYouHatePotions>(0, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<HatThatMakesYouHatePotions>(1));
         Sut.EquipmentInventory.Put<SwordThatMakesYouHatePotions>(EquipmentSlot.MainHand, 1);
 
         Sut.SetCommand(new EquipCommand(0));
@@ -130,7 +130,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void EquippingToNonexistentEquipmentSlotDoesNothing()
     {
-        Sut.Inventory.Put<TestBoots>(0, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestBoots>(1));
 
         Sut.SetCommand(new EquipCommand(0));
         Sut.Tick(Const.TickInterval);
@@ -143,7 +143,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void EquippingItemStackToEmptyEquipmentSlotMovesItToThatSlot()
     {
-        Sut.Inventory.Put<TestPotion1>(0, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion1>(1));
 
         Sut.SetCommand(new EquipCommand(0));
         Sut.Tick(Const.TickInterval);
@@ -155,7 +155,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void EquippingItemStackToEquipmentSlotOccupiedBySameItemEquipsWhatIsPossibleAndLeavesRestInInventory()
     {
-        Sut.Inventory.Put<TestPotion1>(0, 5);
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion1>(5));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 8);
 
         Sut.SetCommand(new EquipCommand(0));
@@ -168,7 +168,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void EquippingItemStackToEquipmentSlotOccupiedBySameItemFullyMergesStacksIfPossible()
     {
-        Sut.Inventory.Put<TestPotion1>(0, 5);
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion1>(5));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 3);
 
         Sut.SetCommand(new EquipCommand(0));
@@ -194,7 +194,7 @@ public sealed class UnitItemTests : UnitTestBase
     public void UnequippingItemWhenInventoryHasNoSpaceDoesNothing()
     {
         for (int i = 0; i < Sut.Inventory.Count; i++)
-            Sut.Inventory.Put<TestBoots>(i, 1);
+            Sut.Inventory.Put(i, ItemStack.Of<TestBoots>(1));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
         Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion));
@@ -207,8 +207,8 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void UnequippingItemFillsAvailableSpaceMergingStacksIfPossible()
     {
-        Sut.Inventory.Put<TestPotion1>(0, 9);
-        Sut.Inventory.Put<TestPotion1>(1, 8);
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion1>(9));
+        Sut.Inventory.Put(1, ItemStack.Of<TestPotion1>(8));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 5);
 
         Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion));
@@ -223,10 +223,10 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void UnequippingItemStackWhenInventoryHasInsufficientSpaceFillsAvailableSpaceAndLeavesRemainderEquipped()
     {
-        Sut.Inventory.Put<TestPotion1>(0, 9);
-        Sut.Inventory.Put<TestPotion1>(1, 8);
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion1>(9));
+        Sut.Inventory.Put(1, ItemStack.Of<TestPotion1>(8));
         for (int i = 2; i < Sut.Inventory.Count; i++)
-            Sut.Inventory.Put<TestBoots>(i, 1);
+            Sut.Inventory.Put(i, ItemStack.Of<TestBoots>(1));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 5);
 
         Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion));
@@ -244,9 +244,9 @@ public sealed class UnitItemTests : UnitTestBase
     [InlineData(int.MaxValue)]
     public void UnequippingItemStackToOccupiedOrNonexistentInventorySlotDoesNothing(int inventorySlot)
     {
-        Sut.Inventory.Put<TestPotion1>(0, 1);
-        Sut.Inventory.Put<TestPotion1>(1, 10);
-        Sut.Inventory.Put<TestPotion2>(2, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion1>(1));
+        Sut.Inventory.Put(1, ItemStack.Of<TestPotion1>(10));
+        Sut.Inventory.Put(2, ItemStack.Of<TestPotion2>(1));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
         Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion, inventorySlot));
@@ -262,7 +262,7 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void UnequippingItemStackToEmptyInventorySlotMovesItThere()
     {
-        Sut.Inventory.Put<TestPotion1>(0, 1);
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion1>(1));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 1);
 
         Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion, 1));
@@ -276,8 +276,8 @@ public sealed class UnitItemTests : UnitTestBase
     [Fact]
     public void UnequippingItemStackToInventorySlotWithInsufficientSpaceMovesWhatPossibleAndKeepsRestEquipped()
     {
-        Sut.Inventory.Put<TestPotion1>(0, 4);
-        Sut.Inventory.Put<TestPotion1>(1, 7); // todo confusing syntax
+        Sut.Inventory.Put(0, ItemStack.Of<TestPotion1>(4));
+        Sut.Inventory.Put(1, ItemStack.Of<TestPotion1>(7));
         Sut.EquipmentInventory.Put<TestPotion1>(EquipmentSlot.Potion, 8);
 
         Sut.SetCommand(new UnequipCommand(EquipmentSlot.Potion, 1));
