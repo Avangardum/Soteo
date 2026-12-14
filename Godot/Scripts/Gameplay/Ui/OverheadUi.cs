@@ -60,12 +60,12 @@ public sealed class OverheadUi
                 case Variant.PlayerCharacter:
                     _playerCharacterPanel.Visible = true;
                     _tinyHealthPanel.Visible = false;
-                    _offsetPx = new Vector2(0, -22);
+                    _offsetPx = new Vector2(0, -18);
                     break;
                 case Variant.TinyHealth:
                     _playerCharacterPanel.Visible = false;
                     _tinyHealthPanel.Visible = true;
-                    _offsetPx = new Vector2(0, -22);
+                    _offsetPx = new Vector2(0, -18);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(value), value, null);
@@ -85,8 +85,8 @@ public sealed class OverheadUi
 
     private void SelectVariant()
     {
-        const double tinyHealthMinZoom = 0.9;
-        const double tinyHealthMaxZoom = 2.4;
+        const double tinyHealthMinZoom = 1;
+        const double tinyHealthMaxZoom = 4;
         CurrentVariant = _camera.Zoom < tinyHealthMinZoom ? Variant.None :
             _camera.Zoom <= tinyHealthMaxZoom ? Variant.TinyHealth :
             Variant.PlayerCharacter;

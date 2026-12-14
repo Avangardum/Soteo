@@ -7,7 +7,7 @@ namespace Soteo.Main.Gameplay;
 public sealed partial class SoteoCamera(CameraOptions cameraOptions) : Camera2D, ICamera
 {
     private const int MinZoomLog2 = 0;
-    private const int MaxZoomLog2 = 5;
+    private const int MaxZoomLog2 = 4;
     private const int DefaultZoomLog2 = 2;
     private const double ZoomLog2Step = 0.125;
     private const double ScrollSpeed = 720;
