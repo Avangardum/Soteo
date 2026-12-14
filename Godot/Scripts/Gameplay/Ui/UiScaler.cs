@@ -15,7 +15,6 @@ public sealed partial class UiScaler : Node
 
     public override void _Process(double delta)
     {
-        Console.WriteLine(DisplayServer.WindowGetSize());
         GdVector2 relativeResolution = DisplayServer.WindowGetSize() / ReferenceResolution;
         int scale = Maths.FloorToInt(Maths.Min(relativeResolution.X, relativeResolution.Y));
         if (scale < 1) scale = 1;
