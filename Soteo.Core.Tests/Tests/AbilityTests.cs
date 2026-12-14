@@ -1,0 +1,61 @@
+using AwesomeAssertions;
+using NSubstitute;
+using Soteo.Core.Abilities;
+using Soteo.Core.Entities.Units;
+using Soteo.Core.Tests.Helpers;
+
+namespace Soteo.Core.Tests.Tests;
+
+public sealed class AbilityTests
+{
+    [Fact]
+    public void InstanceReturnsSameInstanceForEveryCall()
+    {
+        var instance1 = Ability.Instance<TestAbility>();
+        var instance2 = Ability.Instance<TestAbility>();
+        instance1.Should().BeSameAs(instance2);
+    }
+
+    [Fact]
+    public void InstancingAbilityWithNewThrows()
+    {
+        FluentActions.Invoking(() => new TestAbility()).Should().Throw<InvalidOperationException>();
+    }
+
+    public static readonly object?[][] ValidationSucceedsOnlyForCorrectTargetData =
+    [
+        [Vector2.One, false, AbilityValidationResult.Ok],
+        [null, false, AbilityValidationResult.InvalidTarget],
+        [Vector2.One, true, AbilityValidationResult.InvalidTarget],
+        [null, true, AbilityValidationResult.Ok]
+    ];
+
+    [Theory]
+    [MemberData(nameof(ValidationSucceedsOnlyForCorrectTargetData))]
+    public void ValidationSucceedsOnlyForCorrectTarget
+    (
+        Vector2? targetPosition,
+        bool alt,
+        AbilityValidationResult expectedResult
+    )
+    {
+        var context = new AbilityContext
+        {
+            Ability = Ability.Instance<TestAbility>(),
+            User = new TestUnit(),
+            Alt = alt,
+            UserStatsAtTakeEffect = ReadOnlyDictionary<Stat, double>.Empty,
+            Services = new Services(Substitute.For<IServiceProvider>()),
+            Target = new AbilityTarget { Position = targetPosition }
+        };
+        Ability.Instance<TestAbility>().Validate(context, AbilityValidationMode.Initial).Should().Be(expectedResult);
+    }
+
+    private class TestAbility : Ability
+    {
+        public override Targeting Targeting => Targeting.Position;
+        public override Targeting AltTargeting => Targeting.Nothing;
+        public override double StaticRange => double.PositiveInfinity;
+        public override double StaticAngularRange => double.PositiveInfinity;
+    }
+}
