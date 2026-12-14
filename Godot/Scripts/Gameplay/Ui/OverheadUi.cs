@@ -60,12 +60,12 @@ public sealed class OverheadUi
                 case Variant.PlayerCharacter:
                     _playerCharacterPanel.Visible = true;
                     _tinyHealthPanel.Visible = false;
-                    _offsetPx = new Vector2(0, -18);
+                    _offsetPx = new Vector2(0, -20);
                     break;
                 case Variant.TinyHealth:
                     _playerCharacterPanel.Visible = false;
                     _tinyHealthPanel.Visible = true;
-                    _offsetPx = new Vector2(0, -18);
+                    _offsetPx = new Vector2(0, -20);
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(value), value, null);
