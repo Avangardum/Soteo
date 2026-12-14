@@ -2,8 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://b72vq3lw6nnhv" path="res://Scenes/Ui/Tooltip.tscn" id="1"]
 [ext_resource type="Script" uid="uid://c2h7vv7ttnm0r" path="res://Scripts/Gameplay/GameplayMain.cs" id="2"]
-[ext_resource type="PackedScene" path="res://Scenes/Ui/PauseScreen.tscn" id="4"]
-[ext_resource type="Texture2D" uid="uid://17ig18rkql84" path="res://Textures/Stars.png" id="7"]
+[ext_resource type="PackedScene" uid="uid://dxcw1qfmf55yn" path="res://Scenes/Ui/PauseScreen.tscn" id="4"]
 
 [node name="GameplayMain" type="Node2D" unique_id=968455697]
 script = ExtResource("2")
@@ -25,26 +24,6 @@ layer = 4
 
 [node name="PauseScreen" parent="Ui" unique_id=452319907 instance=ExtResource("4")]
 visible = false
-layout_mode = 3
-anchors_preset = 15
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-
-[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=1574229085]
-scroll_ignore_camera_zoom = true
-
-[node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground" unique_id=2058331863]
-motion_scale = Vector2(0.01, 0.01)
-motion_mirroring = Vector2(32000, 32000)
-
-[node name="TextureRect" type="TextureRect" parent="ParallaxBackground/ParallaxLayer" unique_id=579951328]
-offset_left = -4270.0
-offset_top = -3969.0
-offset_right = 3730.0
-offset_bottom = 4031.0
-scale = Vector2(4, 4)
-mouse_filter = 2
-texture = ExtResource("7")
-expand_mode = 1
-stretch_mode = 1
