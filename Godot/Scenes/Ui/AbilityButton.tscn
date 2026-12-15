@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://bxfqieqwkc1i0" path="res://Textures/White.png" id="1"]
 [ext_resource type="Texture2D" uid="uid://ujcl5tsilu4h" path="res://Textures/Icons/Placeholder.png" id="2"]
 [ext_resource type="Script" uid="uid://k23dnyyeacsm" path="res://Scripts/Gameplay/Ui/AbilityButton.cs" id="3"]
+[ext_resource type="FontFile" uid="uid://cljwoqf1crpen" path="res://Fonts/Forum/Forum-Regular.ttf" id="4"]
 
 [sub_resource type="CanvasItemMaterial" id="1"]
 blend_mode = 1
@@ -42,6 +43,22 @@ fill_mode = 4
 nine_patch_stretch = true
 texture_progress = ExtResource("1")
 tint_progress = Color(0.2, 0.168627, 0, 1)
+
+[node name="CooldownLabel" type="Label" parent="." unique_id=1938274615]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 30
+text = "9.9"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="HealthCost" type="Label" parent="." unique_id=121769981]
 layout_mode = 0
