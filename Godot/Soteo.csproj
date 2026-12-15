@@ -4,6 +4,9 @@
         <RootNamespace>Soteo.Main</RootNamespace>
         <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
 
+        <!-- TargetFramework is duplicated here because Godot keeps automatically adding it if it's missing. -->
+        <TargetFramework>net10.0</TargetFramework>
+
         <NoWarn>
             $(NoWarn),
 
