@@ -438,6 +438,8 @@ public sealed class Hud : IHud
 
             button.CooldownIndicator.Value = state.Cooldown;
             button.CooldownIndicator.MaxValue = state.MaxCooldown == 0 ? 1 : state.MaxCooldown;
+            button.CooldownLabel.Text = Maths.CeilToInt(state.Cooldown).ToString();
+            button.CooldownLabel.Visible = state.Cooldown > 0;
 
             button.UseProgressIndicator.Value = unit.AbilityUseProgress?.Slot != slot ? 0 :
                 unit.AbilityUseProgress.NormalizedProgress;
