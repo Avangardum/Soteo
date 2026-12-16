@@ -1,6 +1,12 @@
 [gd_scene format=3 uid="uid://1yr7o8a0kae1"]
 
 [ext_resource type="Script" uid="uid://j58ky12smgg2" path="res://Scripts/Launcher/LauncherMain.cs" id="1_bo28j"]
+[ext_resource type="PackedScene" uid="uid://o3mc2hb6g6tv" path="res://Scenes/Ui/ChallengeSelectionScreenUi.tscn" id="2_o2ylf"]
+[ext_resource type="PackedScene" uid="uid://dvi4qxholjljj" path="res://Scenes/Ui/ChallengeStatusScreen.tscn" id="3_y7q3f"]
 
 [node name="LauncherMain" type="Node" unique_id=843814527]
 script = ExtResource("1_bo28j")
+
+[node name="ChallengeSelectionScreen" parent="." unique_id=370558807 instance=ExtResource("2_o2ylf")]
+
+[node name="ChallengeStatusScreen" parent="." unique_id=1561794359 instance=ExtResource("3_y7q3f")]
