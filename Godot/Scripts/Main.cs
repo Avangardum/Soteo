@@ -14,6 +14,9 @@ public sealed partial class Main : Node
 
         OS.AddLogger(new CrashOnErrorLogger(GetTree()));
 
+        Console.SetOut(new GodotTextWriter(GD.Print));
+        Console.SetError(new GodotTextWriter(GD.PrintErr));
+
         Callable.From(() =>
         {
             string scenePath = Config.Side switch

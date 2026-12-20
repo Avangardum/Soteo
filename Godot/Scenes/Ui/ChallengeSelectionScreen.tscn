@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://o3mc2hb6g6tv"]
 
-[ext_resource type="Script" uid="uid://b1jri0hsnabnt" path="res://Scripts/Launcher/Ui/ChallengeSelectionScreen.cs" id="1_jee2x"]
+[ext_resource type="Script" uid="uid://bw15snnp0y1n1" path="res://Scripts/Launcher/Ui/ChallengeSelectionScreenNode.cs" id="1_64itp"]
 
 [node name="ChallengeSelectionScreen" type="Control" unique_id=370558807]
 layout_mode = 3
@@ -9,12 +9,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_jee2x")
+script = ExtResource("1_64itp")
 
-[node name="1" type="Button" parent="." unique_id=967214055]
+[node name="Button" type="Button" parent="." unique_id=967214055]
 layout_mode = 0
 offset_left = 20.0
 offset_top = 20.0
 offset_right = 220.0
 offset_bottom = 120.0
-text = "1"
+text = "Button"

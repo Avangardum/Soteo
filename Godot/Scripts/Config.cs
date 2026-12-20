@@ -64,5 +64,6 @@ internal static class Config
         Add<LogInOptions>(Side.Client);
         Add<PortOptions>(Side.CampaignServer);
         Add<CampaignOptions>(Side.CampaignServer);
+        Add<ProcessOptions>(Side.Client, Side.ShardServer, Side.CampaignServer);
     }
 }

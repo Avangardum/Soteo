@@ -29,7 +29,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
     // Client and shard server entry point.
     // Handles scene loading and dependency injection.
     // A service scope corresponds to a shard.
-    // Server simulates a single shard, so it creates a scope on startup and uses it for everything.
+    // Server runs a single shard, so it creates a scope on startup and uses it for everything.
     // Client can connect to multiple shards, so it uses a separate scope for each loaded shard.
 
     private readonly TaskCompletionSource _serverSnapshotReplicatedOrNoSnapshotConfirmedTcs = new();
@@ -158,6 +158,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddSingleton<IShardServerConnector>(_ => _webRtcGameplayCommunicator.Required());
         services.AddSingleton<IPacketChunkCollector, PacketChunkCollector>();
         services.AddSingleton<IPacketChunker, PacketChunker>();
+        services.AddSingleton<ProcessObserver>();
 
         foreach (Type type in PacketSerializer.AllTypes(typeLocator))
             services.AddSingleton(type);
@@ -240,6 +241,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         _logger = _rootServiceProvider.Required().GetRequiredService<ILogger<GameplayMain>>();
         _initRepo = _rootServiceProvider.Required().GetRequiredService<IInitializationRepository>();
         _rootServiceProvider.Required().GetRequiredService<SceneTreePauser>();
+        _rootServiceProvider.Required().GetRequiredService<ProcessObserver>();
 
         if (Config.Side == Side.Client)
         {

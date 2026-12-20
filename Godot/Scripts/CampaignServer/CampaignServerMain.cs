@@ -83,6 +83,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
             _serviceProvider.GetRequiredService<ISynchronizedCampaignStateRepository>();
         _logger = _serviceProvider.GetRequiredService<ILogger<CampaignServerMain>>();
         _initRepo = _serviceProvider.GetRequiredService<IInitializationRepository>();
+        _serviceProvider.GetRequiredService<ProcessObserver>();
     }
 
     private async Task TryLoadSnapshotAsync()
@@ -143,6 +144,11 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
 
     private void RegisterServices(IServiceCollection services)
     {
+        Config.AddToServiceCollection(services);
+        Logging.AddToServiceCollection(services);
+
+        var typeLocator = new TypeLocator(SoteoCoreAssembly.Value);
+
         services.AddSingleton<ICampaignServerInitPacketReceiver>(this);
         services.AddSingleton<IInitializationRepository, InitializationRepository>();
         services.AddSingleton<IUserRepository, UserRepository>();
@@ -152,7 +158,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         services.AddAlias<IFromCampaignServerPacketSender, IFromCampaignServerCommunicator>();
         services.AddAlias<IConnectionNotifier, IFromCampaignServerCommunicator>();
         services.AddSingleton<SerializationHelper, SerializationHelper>();
-        services.AddSingleton(new TypeLocator(SoteoCoreAssembly.Value));
+        services.AddSingleton(typeLocator);
         services.AddSingleton<CampaignSnapshotManager>();
         services.AddAlias<ICampaignServerPersistencePacketReceiver, CampaignSnapshotManager>();
         services.AddSingleton
@@ -167,15 +173,14 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         services.AddSingleton<ISynchronizedCampaignStateRepository, SynchronizedCampaignStateRepository>();
         services.AddSingleton<IProcessPublisher>(_ => _processPublisher.Required());
         services.AddSingleton<IFromCampaignServerCommunicator, WebSocketFromCampaignServerToGameplayCommunicator>();
+        services.AddSingleton(GetTree());
+        services.AddSingleton<ProcessObserver>();
 
-        foreach (Type type in PacketSerializer.AllTypes(new TypeLocator(SoteoCoreAssembly.Value)))
+        foreach (Type type in PacketSerializer.AllTypes(typeLocator))
             services.AddSingleton(type);
 
-        foreach (Type type in PacketHandlerLocator<CampaignServerPacketHandlerAttribute>.AllTypes(new TypeLocator(SoteoCoreAssembly.Value)))
+        foreach (Type type in PacketHandlerLocator<CampaignServerPacketHandlerAttribute>.AllTypes(typeLocator))
             services.AddSingleton(type);
-
-        Config.AddToServiceCollection(services);
-        Logging.AddToServiceCollection(services);
     }
 
     private void CreateSingletonNodes()
