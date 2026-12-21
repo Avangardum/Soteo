@@ -30,8 +30,8 @@ internal static class Config
         builder.AddGodotJsonFile("res://appsettings.json", optional: false);
         if (environment != null)
             builder.AddGodotJsonFile($"res://appsettings.{environment}.json", optional: true);
-        builder.AddCommandLine(OS.GetCmdlineUserArgs());
         builder.AddEnvironmentVariables("Soteo__");
+        builder.AddCommandLine(OS.GetCmdlineUserArgs());
         return builder.Build();
     }
 
@@ -65,5 +65,6 @@ internal static class Config
         Add<PortOptions>(Side.CampaignServer);
         Add<CampaignOptions>(Side.CampaignServer);
         Add<ProcessOptions>(Side.Client, Side.ShardServer, Side.CampaignServer);
+        Add<ToLauncherConnectionOptions>(Side.Client, Side.ShardServer, Side.CampaignServer);
     }
 }
