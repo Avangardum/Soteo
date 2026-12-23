@@ -142,8 +142,17 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddAlias<IPauseRepository, SynchronizedCampaignStatePuppetRepository>();
         services.AddSingleton<SceneTreePauser>();
         services.AddSingleton<ICrossInventoryHelper, CrossInventoryHelper>();
-        services.AddSingleton<ICampaignServerConnector>(_ => _webSocketCampaignServerCommunicator.Required());
-        services.AddSingleton<IFromGameplayToCampaignServerPacketSender>(_ => _webSocketCampaignServerCommunicator.Required());
+        services.AddSingleton<WebSocketFromGameplayToCampaignServerCommunicator>
+        (
+            _ => _webSocketCampaignServerCommunicator.Required()
+        );
+        services.AddAlias<ICampaignServerConnector, WebSocketFromGameplayToCampaignServerCommunicator>();
+        services.AddAlias
+        <
+            IFromGameplayToCampaignServerPacketSender,
+            WebSocketFromGameplayToCampaignServerCommunicator
+        >();
+        services.AddAlias<IWebRtcSignalingPacketSender, WebSocketFromGameplayToCampaignServerCommunicator>();
         services.AddSingleton<IFromGameplayPacketSender>
         (
             _ => new RoutingPacketSender

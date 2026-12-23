@@ -10,7 +10,7 @@ using Soteo.Core.Serialization;
 namespace Soteo.Main.Gameplay.Communicators;
 
 public sealed partial class WebSocketFromGameplayToCampaignServerCommunicator :
-    Node, IFromGameplayToCampaignServerPacketSender, ICampaignServerConnector
+    Node, IFromGameplayToCampaignServerPacketSender, ICampaignServerConnector, IWebRtcSignalingPacketSender
 {
     private readonly WebSocketPeer _socket =
         new() { InboundBufferSize = 100_000_000, OutboundBufferSize = 100_000_000 };
@@ -196,6 +196,8 @@ public sealed partial class WebSocketFromGameplayToCampaignServerCommunicator :
         byte[] bytes = _packetSerializer.Serialize(packet);
         _socket.PutPacket(bytes).ShouldBeOk();
     }
+
+    void IWebRtcSignalingPacketSender.SendPacket(WebRtcPacket packet) => SendPacket(packet);
 
     private enum Status { Disconnected, Connecting, Handshake, Connected }
 }

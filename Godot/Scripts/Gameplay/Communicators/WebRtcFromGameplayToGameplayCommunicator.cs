@@ -29,7 +29,7 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
     public event Action<Guid> PeerConnected = delegate { };
     public event Action<Guid> PeerDisconnected = delegate { };
 
-    private readonly IFromGameplayToCampaignServerPacketSender _campaignServerPacketSender;
+    private readonly IWebRtcSignalingPacketSender _webRtcSignalingPacketSender;
     private readonly IPacketSerializer _packetSerializer;
     private readonly IPacketHandler _packetHandler;
     private readonly IPacketChunkCollector _packetChunkCollector;
@@ -41,7 +41,7 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
 
     public WebRtcFromGameplayToGameplayCommunicator
     (
-        IFromGameplayToCampaignServerPacketSender campaignServerPacketSender,
+        IWebRtcSignalingPacketSender webRtcSignalingPacketSender,
         IPacketHandler packetHandler,
         IPacketSerializer packetSerializer,
         IPacketChunkCollector packetChunkCollector,
@@ -49,7 +49,7 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         SideOptions sideOptions
     )
     {
-        _campaignServerPacketSender = campaignServerPacketSender;
+        _webRtcSignalingPacketSender = webRtcSignalingPacketSender;
         _packetHandler = packetHandler;
         _packetSerializer = packetSerializer;
         _packetChunkCollector = packetChunkCollector;
@@ -274,12 +274,12 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
     private void OnSessionDescriptionCreated(string type, string sdp, Guid peerId)
     {
         _peerConnectionsAndChannels[peerId].Connection.SetLocalDescription(type, sdp);
-        _campaignServerPacketSender.SendPacket(new WebrtcSdpPacket { Sdp = sdp, PeerId = peerId } );
+        _webRtcSignalingPacketSender.SendPacket(new WebrtcSdpPacket { Sdp = sdp, PeerId = peerId } );
     }
 
     private void OnIceCandidateCreated(string media, long index, String name, Guid peerId)
     {
-        _campaignServerPacketSender.SendPacket(new WebrtcIceCandidatePacket
+        _webRtcSignalingPacketSender.SendPacket(new WebrtcIceCandidatePacket
         {
             Media = media,
             Index = (int)index,
