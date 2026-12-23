@@ -164,7 +164,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         foreach (Type type in PacketSerializer.AllTypes(typeLocator))
             services.AddSingleton(type);
 
-        foreach (Type type in PacketHandlerLocator<GameplayPacketHandlerAttribute>.AllTypes(typeLocator))
+        foreach (Type type in PacketHandlerLocator.AllTypes(typeLocator, Config.Side))
             services.AddScoped(type);
     }
 

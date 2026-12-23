@@ -1,6 +1,6 @@
 namespace Soteo.Core.PacketHandlers.CampaignServer;
 
-[CampaignServerPacketHandler]
+[Sides(Side.CampaignServer)]
 public sealed class ShardSnapshotReplicatedPacketHandler
 (
     ICampaignServerPersistencePacketReceiver receiver

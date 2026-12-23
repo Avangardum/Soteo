@@ -1,6 +1,6 @@
 namespace Soteo.Core.PacketHandlers.Gameplay;
 
-[GameplayPacketHandler]
+[Sides(Side.ShardServer)]
 public sealed class GameplayCampaignInitializedPacketHandler
 (
     IGameplayInitPacketReceiver receiver

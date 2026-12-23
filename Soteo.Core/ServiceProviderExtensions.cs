@@ -6,11 +6,11 @@ public static class ServiceProviderExtensions
 {
     extension (IServiceProvider self)
     {
-        public IPacketHandler? GetPacketHandlerFor<THandlerAttribute>(Type packetType)
-            where THandlerAttribute : Attribute
+        public IPacketHandler? GetPacketHandlerFor(Type packetType)
         {
             var typeLocator = self.GetRequiredService<TypeLocator>();
-            return (IPacketHandler?)PacketHandlerLocator<THandlerAttribute>.TypeFor(packetType, typeLocator)
+            var sideOptions = self.GetRequiredService<SideOptions>();
+            return (IPacketHandler?)PacketHandlerLocator.TypeFor(packetType, sideOptions.Side, typeLocator)
                 ?.PassTo(self.GetRequiredService);
         }
 

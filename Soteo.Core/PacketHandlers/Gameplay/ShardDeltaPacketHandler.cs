@@ -1,6 +1,6 @@
 namespace Soteo.Core.PacketHandlers.Gameplay;
 
-[GameplayPacketHandler]
+[Sides(Side.Client)]
 public sealed class ShardDeltaPacketHandler(IShardSynchronizationClient synchronizationClient) :
     PacketHandler<ShardDeltaPacket>
 {

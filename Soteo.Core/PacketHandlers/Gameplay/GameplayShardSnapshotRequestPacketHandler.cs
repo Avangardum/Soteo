@@ -2,7 +2,7 @@ using Soteo.Core.Snapshots;
 
 namespace Soteo.Core.PacketHandlers.Gameplay;
 
-[GameplayPacketHandler]
+[Sides(Side.ShardServer)]
 [AllowClientPackets]
 public sealed class GameplayShardSnapshotRequestPacketHandler
 (

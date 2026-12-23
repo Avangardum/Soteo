@@ -181,7 +181,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         foreach (Type type in PacketSerializer.AllTypes(typeLocator))
             services.AddSingleton(type);
 
-        foreach (Type type in PacketHandlerLocator<CampaignServerPacketHandlerAttribute>.AllTypes(typeLocator))
+        foreach (Type type in PacketHandlerLocator.AllTypes(typeLocator, Side.CampaignServer))
             services.AddSingleton(type);
     }
 

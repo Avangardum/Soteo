@@ -2,7 +2,7 @@ using Soteo.Core.Packets.Commands;
 
 namespace Soteo.Core.PacketHandlers.Gameplay.Command;
 
-[GameplayPacketHandler]
+[Sides(Side.ShardServer)]
 [AllowClientPackets]
 public closed class CommandPacketHandler<TPacket, TCommand>
 (

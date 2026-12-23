@@ -1,6 +1,6 @@
 namespace Soteo.Core.PacketHandlers.CampaignServer;
 
-[CampaignServerPacketHandler]
+[Sides(Side.CampaignServer)]
 [AllowClientPackets]
 public abstract class CampaignServerWebrtcPacketHandler<TPacket>(IFromCampaignServerPacketSender packetSender, IUserRepository userRepo) :
     PacketHandler<TPacket> where TPacket : RelayedPacket

@@ -16,8 +16,8 @@ public sealed class GameplayRoutingPacketHandler
             shardServiceProviders.GetValueOrDefault(senderId);
         if (serviceProvider == null) return;
 
-        IPacketHandler handler = serviceProvider.GetPacketHandlerFor<GameplayPacketHandlerAttribute>(packet.GetType()) ??
-            throw ExceptionFactory.PacketHandlerNotFound(packet.GetType(), typeof(GameplayPacketHandlerAttribute));
+        IPacketHandler handler = serviceProvider.GetPacketHandlerFor(packet.GetType()) ??
+            throw ExceptionFactory.PacketHandlerNotFound(packet.GetType(), sideOptions.Side);
 
         if
         (

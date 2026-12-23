@@ -1,6 +1,6 @@
 namespace Soteo.Core.PacketHandlers.CampaignServer;
 
-[CampaignServerPacketHandler]
+[Sides(Side.CampaignServer)]
 [AllowClientPackets]
 public sealed class CampaignServerSpawnCharacterPacketHandler
 (

@@ -1,6 +1,6 @@
 namespace Soteo.Core.PacketHandlers.Gameplay;
 
-[GameplayPacketHandler]
+[Sides(Side.Client)]
 public class BadInputPacketHandler : PacketHandler<BadInputPacket>
 {
     protected override void Handle(BadInputPacket packet, Guid senderId)

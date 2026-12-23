@@ -8,11 +8,10 @@ public static class ExceptionFactory
         return new Exception(message);
     }
 
-    public static BadPacketException PacketHandlerNotFound(Type packetType, Type requiredAttributeType)
+    public static BadPacketException PacketHandlerNotFound(Type packetType, Side side)
     {
-        var attributeStr = "[" + requiredAttributeType.Name[..^"Attribute".Length] + "]";
-        var message = $"Packet handler for packet type {packetType} was not found. " +
-            $"Make sure the handler exists, is public, decorated with {attributeStr} " +
+        var message = $"Packet handler for packet type {packetType} and side {side} was not found. " +
+            $"Make sure the handler exists, is public, decorated with [Sides(Side.{side})]" +
             $"and its assembly is passed to TypeLocator.";
         return new BadPacketException(message);
     }
