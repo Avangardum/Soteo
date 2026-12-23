@@ -4,4 +4,4 @@ public sealed class CampaignServerWebrtcSdpPacketHandler
 (
     IFromCampaignServerPacketSender packetSender,
     IUserRepository userRepo
-) : CampaignServerWebrtcPacketHandler<WebrtcSdpPacket>(packetSender, userRepo);
+) : CampaignServerWebrtcPacketHandler<WebRtcSdpPacket>(packetSender, userRepo);

@@ -274,12 +274,12 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
     private void OnSessionDescriptionCreated(string type, string sdp, Guid peerId)
     {
         _peerConnectionsAndChannels[peerId].Connection.SetLocalDescription(type, sdp);
-        _webRtcSignalingPacketSender.SendPacket(new WebrtcSdpPacket { Sdp = sdp, PeerId = peerId } );
+        _webRtcSignalingPacketSender.SendPacket(new WebRtcSdpPacket { Sdp = sdp, PeerId = peerId } );
     }
 
     private void OnIceCandidateCreated(string media, long index, String name, Guid peerId)
     {
-        _webRtcSignalingPacketSender.SendPacket(new WebrtcIceCandidatePacket
+        _webRtcSignalingPacketSender.SendPacket(new WebRtcIceCandidatePacket
         {
             Media = media,
             Index = (int)index,
@@ -313,7 +313,7 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         }
     }
 
-    public void ReceiveWebrtcSdpPacket(WebrtcSdpPacket packet)
+    public void ReceiveWebrtcSdpPacket(WebRtcSdpPacket packet)
     {
         string type = _sideOptions.Side == Side.ShardServer ? "offer" : "answer";
         WebRtcPeerConnection? connection = _sideOptions.Side == Side.ShardServer ? CreateConnection(packet.PeerId) :
@@ -321,7 +321,7 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         connection?.SetRemoteDescription(type, packet.Sdp).ShouldBeOk();
     }
 
-    public void ReceiveWebrtcIceCandidatePacket(WebrtcIceCandidatePacket packet)
+    public void ReceiveWebrtcIceCandidatePacket(WebRtcIceCandidatePacket packet)
     {
         WebRtcPeerConnection? connection = _peerConnectionsAndChannels.GetValueOrDefault(packet.PeerId)?.Connection;
         connection?.AddIceCandidate(packet.Media, packet.Index, packet.Name).ShouldBeOk();
