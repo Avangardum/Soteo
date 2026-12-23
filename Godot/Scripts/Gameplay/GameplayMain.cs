@@ -159,6 +159,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddSingleton<IPacketChunkCollector, PacketChunkCollector>();
         services.AddSingleton<IPacketChunker, PacketChunker>();
         services.AddSingleton<ProcessObserver>();
+        services.AddSingleton<WebSocketToLauncherCommunicator>();
 
         foreach (Type type in PacketSerializer.AllTypes(typeLocator))
             services.AddSingleton(type);
@@ -242,6 +243,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         _initRepo = _rootServiceProvider.Required().GetRequiredService<IInitializationRepository>();
         _rootServiceProvider.Required().GetRequiredService<SceneTreePauser>();
         _rootServiceProvider.Required().GetRequiredService<ProcessObserver>();
+        _rootServiceProvider.Required().GetRequiredService<WebSocketToLauncherCommunicator>();
 
         if (Config.Side == Side.Client)
         {

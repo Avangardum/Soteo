@@ -84,6 +84,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         _logger = _serviceProvider.GetRequiredService<ILogger<CampaignServerMain>>();
         _initRepo = _serviceProvider.GetRequiredService<IInitializationRepository>();
         _serviceProvider.GetRequiredService<ProcessObserver>();
+        _serviceProvider.GetRequiredService<WebSocketToLauncherCommunicator>();
     }
 
     private async Task TryLoadSnapshotAsync()
@@ -175,6 +176,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         services.AddSingleton<IFromCampaignServerCommunicator, WebSocketFromCampaignServerToGameplayCommunicator>();
         services.AddSingleton(GetTree());
         services.AddSingleton<ProcessObserver>();
+        services.AddSingleton<WebSocketToLauncherCommunicator>();
 
         foreach (Type type in PacketSerializer.AllTypes(typeLocator))
             services.AddSingleton(type);
