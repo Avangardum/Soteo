@@ -1,4 +1,5 @@
 using CliWrap;
+using Soteo.Core;
 
 namespace Soteo.Main.Launcher;
 
@@ -17,7 +18,7 @@ public sealed class SingleplayerChallengeLauncher
                     "--Side", "Client",
                     "--NoScroll", "true",
                     "--LauncherPort", fromLauncherToLocalProcessCommunicator.Port.ToString(),
-                    "--SelfId", "00000000-0000-0000-0000-00000000000c"
+                    "--ProcessGuid", Const.AnonymousPlayerId.ToString()
                 ]
             )
             .WithOutputPipedToConsole("Client")
@@ -34,10 +35,10 @@ public sealed class SingleplayerChallengeLauncher
                     "--ShardId", "00000000-0000-0000-0000-0000000005d1",
                     "--ExitOnAnotherProcessExit", clientTask.ProcessId.ToString(),
                     "--LauncherPort", fromLauncherToLocalProcessCommunicator.Port.ToString(),
-                    "--SelfId", "00000000-0000-0000-0000-0000000005d1"
+                    "--ProcessGuid", "00000000-0000-0000-0000-0000000005d1"
                 ]
             )
-            .WithOutputPipedToConsole("Shard server")
+            .WithOutputPipedToConsole("ShardServer")
             .WithValidation(CommandResultValidation.None)
             .ExecuteAsync()
             .Task.CollectException();
@@ -51,10 +52,10 @@ public sealed class SingleplayerChallengeLauncher
                     "--ShardIds:0", "00000000-0000-0000-0000-0000000005d1",
                     "--ExitOnAnotherProcessExit", clientTask.ProcessId.ToString(),
                     "--LauncherPort", fromLauncherToLocalProcessCommunicator.Port.ToString(),
-                    "--SelfId", "00000000-0000-0000-0000-0000000000c5"
+                    "--ProcessGuid", Const.SingleplayerCampaignId.ToString()
                 ]
             )
-            .WithOutputPipedToConsole("Campaign server")
+            .WithOutputPipedToConsole("CampaignServer")
             .WithValidation(CommandResultValidation.None)
             .ExecuteAsync()
             .Task.CollectException();

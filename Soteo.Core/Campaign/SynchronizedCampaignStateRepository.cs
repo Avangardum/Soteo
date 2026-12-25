@@ -48,7 +48,7 @@ public sealed class SynchronizedCampaignStateRepository : ISynchronizedCampaignS
 
     private void OnPeerConnected(Guid id)
     {
-        if (id != Const.CampaignServerId)
+        if (id != Const.SingleplayerCampaignId)
             _valueRequesterIds.Add(id);
     }
 }

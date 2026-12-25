@@ -8,8 +8,10 @@ public static class CliWrapExtensions
     {
         public Command WithOutputPipedToConsole(string prefix)
         {
+            // Stdout log messages already include side and process GUID,
+            // prefix is only needed to identify source of Godot errors.
             return self
-                .WithStandardOutputPipe(PipeTarget.ToDelegate(msg => Console.WriteLine($"{prefix}: {msg}")))
+                .WithStandardOutputPipe(PipeTarget.ToDelegate(Console.WriteLine))
                 .WithStandardErrorPipe(PipeTarget.ToDelegate(msg => Console.Error.WriteLine($"{prefix}: {msg}")));
         }
     }

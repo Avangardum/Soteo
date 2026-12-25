@@ -108,7 +108,7 @@ public sealed partial class WebSocketFromGameplayToCampaignServerCommunicator :
                     }
                     else
                     {
-                        _packetHandler.HandleAsync(packet, Const.CampaignServerId).CollectException();
+                        _packetHandler.HandleAsync(packet, Const.SingleplayerCampaignId).CollectException();
                     }
                 }
                 break;

@@ -22,7 +22,12 @@ internal static class Config
     private static readonly string Environment = BuildConfiguration(null)["Environment"].Required();
     private static readonly IConfiguration Configuration = BuildConfiguration(Environment);
 
-    public static readonly Side Side = Side.Parse(Configuration["Side"].Required());
+    public static readonly Side Side = Side.Parse(Configuration[nameof(SideOptions.Side)].Required());
+
+    /// <inheritdoc cref="ProcessOptions.ProcessGuid"/>
+    public static readonly Guid ProcessGuid = Side == Side.Launcher ?
+        Const.LauncherId :
+        Guid.Parse(Configuration[nameof(ProcessOptions.ProcessGuid)].Required());
 
     private static IConfiguration BuildConfiguration(string? environment)
     {

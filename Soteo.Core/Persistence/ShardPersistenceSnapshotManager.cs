@@ -24,7 +24,7 @@ public sealed class ShardPersistenceSnapshotManager
     {
         tickRepo.Tick = snapshot.Tick;
         entitySnapshotManager.ReplicateEntitySnapshots(snapshot.Entities);
-        packetSender.Send(new ShardSnapshotReplicatedPacket(), Const.CampaignServerId);
+        packetSender.Send(new ShardSnapshotReplicatedPacket(), Const.SingleplayerCampaignId);
         SnapshotReplicated();
     }
 }

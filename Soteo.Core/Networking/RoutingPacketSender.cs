@@ -8,11 +8,11 @@ public sealed class RoutingPacketSender
 {
     public void Send(Packet packet, IReadOnlyList<Guid> receiverIds, bool reliable = true, bool deferToNextTick = false)
     {
-        if (receiverIds.Contains(Const.CampaignServerId))
+        if (receiverIds.Contains(Const.SingleplayerCampaignId))
         {
             campaignServerSender.SendPacket(packet);
             gameplaySender
-                .Send(packet, receiverIds.Except([Const.CampaignServerId]).ToList(), reliable, deferToNextTick);
+                .Send(packet, receiverIds.Except([Const.SingleplayerCampaignId]).ToList(), reliable, deferToNextTick);
         }
         else
         {

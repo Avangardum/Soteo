@@ -10,6 +10,6 @@ public sealed class RecallAbility : Ability
     {
         context.User.Remove();
         context.Services.PacketSender
-            .Send(new CharacterRecalledPacket { CharacterId = context.User.Id }, Const.CampaignServerId);
+            .Send(new CharacterRecalledPacket { CharacterId = context.User.Id }, Const.SingleplayerCampaignId);
     }
 }

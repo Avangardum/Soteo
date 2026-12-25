@@ -50,7 +50,7 @@ public sealed class ShardSynchronizationServer : IShardSynchronizationServer, ID
 
     private void OnPeerConnected(Guid peerId)
     {
-        if (peerId != Const.CampaignServerId)
+        if (peerId != Const.SingleplayerCampaignId)
             _snapshotRequesters.Add(peerId);
     }
 

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Soteo.Core;
@@ -66,6 +67,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         GetNodes();
         CreateSingletonNodes();
         CreateSingletonServices();
+        _logger.Required().LogInformation($"Started with PID {Process.GetCurrentProcess().Id}");
 
         if (Config.Side == Side.ShardServer)
             await ServerInitAsync();
@@ -90,7 +92,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         await _serverSnapshotReplicatedOrNoSnapshotConfirmedTcs.Task;
         await _synchronizedCampaignStateInitializedTcs.Task;
         _rootServiceProvider.GetRequiredService<IFromGameplayPacketSender>()
-            .Send(new ShardServerLocalInitDonePacket(), Const.CampaignServerId);
+            .Send(new ShardServerLocalInitDonePacket(), Const.SingleplayerCampaignId);
         _logger.Required().LogInformation("Local initializing done, waiting for others");
         await _campaignInitializedTcs.Task;
         _initRepo.Required().IsInitialized = true;

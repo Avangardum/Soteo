@@ -9,6 +9,7 @@ namespace Soteo.Main;
 public sealed class WebSocketToLauncherCommunicator : IWebRtcSignalingPacketSender
 {
     private readonly ToLauncherConnectionOptions _connectionOptions;
+    private readonly ProcessOptions _processOptions;
     private readonly IPacketSerializer _packetSerializer;
     private readonly IPacketHandler _packetHandler;
 
@@ -18,12 +19,14 @@ public sealed class WebSocketToLauncherCommunicator : IWebRtcSignalingPacketSend
     public WebSocketToLauncherCommunicator
     (
         ToLauncherConnectionOptions connectionOptions,
+        ProcessOptions processOptions,
         IPacketSerializer packetSerializer,
         IProcessPublisher processPublisher,
         IPacketHandler packetHandler
     )
     {
         _connectionOptions = connectionOptions;
+        _processOptions = processOptions;
         _packetSerializer = packetSerializer;
         _packetHandler = packetHandler;
 
@@ -41,7 +44,7 @@ public sealed class WebSocketToLauncherCommunicator : IWebRtcSignalingPacketSend
                 if (!_isConnected)
                 {
                     _isConnected = true;
-                    var handshakePacket = new LauncherHandshakePacket { Id = _connectionOptions.SelfId };
+                    var handshakePacket = new LauncherHandshakePacket { Id = _processOptions.ProcessGuid };
                     _wsPeer.PutPacket(_packetSerializer.Serialize(handshakePacket));
                 }
                 while (_wsPeer.GetAvailablePacketCount() > 0)

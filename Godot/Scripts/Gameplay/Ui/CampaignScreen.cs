@@ -82,7 +82,7 @@ public sealed class CampaignScreen
                 CharacterId = _selectedCharacterId.Value,
                 PeerId = _selectedShardId.Value
             },
-            Const.CampaignServerId
+            Const.SingleplayerCampaignId
         );
 
         _shardServerConnector.ConnectToShardServer(_selectedShardId.Value);

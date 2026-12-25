@@ -13,7 +13,7 @@ public sealed class GameplayShardSnapshotRequestPacketHandler
 {
     protected override void Handle(ShardSnapshotRequestPacket packet, Guid senderId)
     {
-        if (senderId == Const.CampaignServerId)
+        if (senderId == Const.SingleplayerCampaignId)
             HandlePersistenceSnapshotRequest();
         else
             synchronizationServer.ReceiveSnapshotRequest(senderId);
@@ -23,6 +23,6 @@ public sealed class GameplayShardSnapshotRequestPacketHandler
     {
         ShardSnapshot snapshot = shardPersistenceSnapshotManager.CreateSnapshot();
         var packet = new ShardSnapshotPacket { Snapshot = snapshot };
-        packetSender.Send(packet, Const.CampaignServerId);
+        packetSender.Send(packet, Const.SingleplayerCampaignId);
     }
 }

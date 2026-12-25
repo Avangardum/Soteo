@@ -28,10 +28,11 @@ internal sealed class GodotLogger : ILogger
 
     public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
 
-    public sealed class Provider : ILoggerProvider
+    public sealed class Provider(Guid processGuid, Side side) : ILoggerProvider
     {
         public void Dispose() { }
 
-        public ILogger CreateLogger(string categoryName) => new GodotLogger(categoryName);
+        public ILogger CreateLogger(string categoryName) =>
+            new GodotLogger($"{side} {processGuid} {categoryName}");
     }
 }
