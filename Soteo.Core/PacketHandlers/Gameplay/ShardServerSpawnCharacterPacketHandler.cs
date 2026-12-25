@@ -1,7 +1,7 @@
 namespace Soteo.Core.PacketHandlers.Gameplay;
 
 [Sides(Side.ShardServer)]
-public class SpawnCharacterPacketHandler(IEntityManager entityManager) : PacketHandler<SpawnCharacterPacket> // todo rename
+public class ShardServerSpawnCharacterPacketHandler(IEntityManager entityManager) : PacketHandler<SpawnCharacterPacket>
 {
     protected override void Handle(SpawnCharacterPacket packet, Guid senderId)
     {

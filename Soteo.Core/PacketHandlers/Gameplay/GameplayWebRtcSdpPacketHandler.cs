@@ -5,6 +5,6 @@ public sealed class GameplayWebRtcSdpPacketHandler(IWebrtcPacketReceiver receive
 {
     protected override void Handle(WebRtcSdpPacket packet, Guid senderId)
     {
-        receiver.ReceiveWebrtcSdpPacket(packet);
+        receiver.ReceiveWebRtcSdpPacket(packet);
     }
 }
