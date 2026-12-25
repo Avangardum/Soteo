@@ -152,7 +152,6 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
             IFromGameplayToCampaignServerPacketSender,
             WebSocketFromGameplayToCampaignServerCommunicator
         >();
-        services.AddAlias<IWebRtcSignalingPacketSender, WebSocketFromGameplayToCampaignServerCommunicator>();
         services.AddSingleton<IFromGameplayPacketSender>
         (
             _ => new RoutingPacketSender
@@ -169,6 +168,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddSingleton<IPacketChunker, PacketChunker>();
         services.AddSingleton<ProcessObserver>();
         services.AddSingleton<WebSocketToLauncherCommunicator>();
+        services.AddAlias<IWebRtcSignalingPacketSender, WebSocketToLauncherCommunicator>();
 
         foreach (Type type in PacketSerializer.AllTypes(typeLocator))
             services.AddSingleton(type);

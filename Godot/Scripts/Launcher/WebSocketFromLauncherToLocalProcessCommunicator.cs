@@ -83,8 +83,19 @@ public sealed class WebSocketFromLauncherToLocalProcessCommunicator
         }
     }
 
-    private void HandlePacket(Packet packet, Guid wsPeerId)
+    private void HandlePacket(Packet packet, Guid senderId)
     {
-        Console.WriteLine($"Received {packet} from {wsPeerId}");
+        if (packet is RelayedPacket relayedPacket)
+            SendTo(relayedPacket with { PeerId = senderId }, relayedPacket.PeerId);
+        else
+            throw new InvalidOperationException($"Unknown packet type {packet.GetType()}");
+    }
+
+    private void SendTo(Packet packet, Guid receiverId)
+    {
+        if (!_wsPeersByUserId.TryGetValue(receiverId, out WebSocketPeer? wsPeer)) return;
+        if (wsPeer.GetReadyState() != WebSocketPeer.State.Open) return;
+
+        wsPeer.PutPacket(_packetSerializer.Serialize(packet)).ShouldBeOk();
     }
 }

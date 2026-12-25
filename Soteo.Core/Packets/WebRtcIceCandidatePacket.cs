@@ -3,7 +3,7 @@ namespace Soteo.Core.Packets;
 /// <summary>
 /// WebRTC ICE candidate info in the Godot format.
 /// </summary>
-public sealed record WebRtcIceCandidatePacket : WebRtcPacket
+public sealed record WebRtcIceCandidatePacket : WebRtcSignalingPacket
 {
     public required string Media { get; init; }
     public required int Index { get; init; }

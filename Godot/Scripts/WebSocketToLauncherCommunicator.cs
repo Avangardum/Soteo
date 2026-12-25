@@ -1,14 +1,16 @@
 using Soteo.Core;
 using Soteo.Core.Networking;
+using Soteo.Core.PacketHandlers;
 using Soteo.Core.Packets;
 using Soteo.Core.Serialization;
 
 namespace Soteo.Main;
 
-public sealed class WebSocketToLauncherCommunicator
+public sealed class WebSocketToLauncherCommunicator : IWebRtcSignalingPacketSender
 {
     private readonly ToLauncherConnectionOptions _connectionOptions;
     private readonly IPacketSerializer _packetSerializer;
+    private readonly IPacketHandler _packetHandler;
 
     private readonly WebSocketPeer _wsPeer = new();
     private bool _isConnected;
@@ -17,11 +19,13 @@ public sealed class WebSocketToLauncherCommunicator
     (
         ToLauncherConnectionOptions connectionOptions,
         IPacketSerializer packetSerializer,
-        IProcessPublisher processPublisher
+        IProcessPublisher processPublisher,
+        IPacketHandler packetHandler
     )
     {
         _connectionOptions = connectionOptions;
         _packetSerializer = packetSerializer;
+        _packetHandler = packetHandler;
 
         processPublisher.SubscribeToProcess(Poll, ProcessPriority.Communicator, callWhenPaused: true);
 
@@ -40,7 +44,19 @@ public sealed class WebSocketToLauncherCommunicator
                     var handshakePacket = new LauncherHandshakePacket { Id = _connectionOptions.SelfId };
                     _wsPeer.PutPacket(_packetSerializer.Serialize(handshakePacket));
                 }
+                while (_wsPeer.GetAvailablePacketCount() > 0)
+                {
+                    byte[] bytes = _wsPeer.GetPacket();
+                    Packet packet = _packetSerializer.Deserialize(bytes);
+                    _packetHandler.HandleAsync(packet, Const.LauncherId).CollectException();
+                }
                 break;
         }
+    }
+
+    public void SendPacket(WebRtcSignalingPacket packet)
+    {
+        if (_wsPeer.GetReadyState() != WebSocketPeer.State.Open) return;
+        _wsPeer.PutPacket(_packetSerializer.Serialize(packet)).ShouldBeOk();
     }
 }

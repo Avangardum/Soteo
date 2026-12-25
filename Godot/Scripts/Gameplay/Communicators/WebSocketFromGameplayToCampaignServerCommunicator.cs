@@ -197,7 +197,7 @@ public sealed partial class WebSocketFromGameplayToCampaignServerCommunicator :
         _socket.PutPacket(bytes).ShouldBeOk();
     }
 
-    void IWebRtcSignalingPacketSender.SendPacket(WebRtcPacket packet) => SendPacket(packet);
+    void IWebRtcSignalingPacketSender.SendPacket(WebRtcSignalingPacket packet) => SendPacket(packet);
 
     private enum Status { Disconnected, Connecting, Handshake, Connected }
 }

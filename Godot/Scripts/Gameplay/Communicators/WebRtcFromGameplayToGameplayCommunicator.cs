@@ -313,7 +313,7 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         }
     }
 
-    public void ReceiveWebrtcSdpPacket(WebRtcSdpPacket packet)
+    public void ReceiveWebrtcSdpPacket(WebRtcSdpPacket packet) // todo rename
     {
         string type = _sideOptions.Side == Side.ShardServer ? "offer" : "answer";
         WebRtcPeerConnection? connection = _sideOptions.Side == Side.ShardServer ? CreateConnection(packet.PeerId) :

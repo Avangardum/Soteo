@@ -12,7 +12,7 @@ public sealed class GameplayRoutingPacketHandler
     {
         IServiceProvider? serviceProvider =
             sideOptions.Side == Side.ShardServer ? shardServiceProviders[currentUserIdRepository.Id.Required()] :
-            senderId == Const.CampaignServerId ? rootServiceProvider :
+            senderId == Const.CampaignServerId || senderId == Const.LauncherId ? rootServiceProvider :
             shardServiceProviders.GetValueOrDefault(senderId);
         if (serviceProvider == null) return;
 
@@ -23,6 +23,7 @@ public sealed class GameplayRoutingPacketHandler
         (
             sideOptions.Side == Side.ShardServer &&
             senderId != Const.CampaignServerId &&
+            senderId != Const.LauncherId &&
             !handler.GetType().HasAttribute<AllowClientPacketsAttribute>()
         )
         {

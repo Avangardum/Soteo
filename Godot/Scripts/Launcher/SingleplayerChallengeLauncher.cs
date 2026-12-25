@@ -34,7 +34,7 @@ public sealed class SingleplayerChallengeLauncher
                     "--ShardId", "00000000-0000-0000-0000-0000000005d1",
                     "--ExitOnAnotherProcessExit", clientTask.ProcessId.ToString(),
                     "--LauncherPort", fromLauncherToLocalProcessCommunicator.Port.ToString(),
-                    "--SelfId", "00000000-0000-0000-0000-000000000055"
+                    "--SelfId", "00000000-0000-0000-0000-0000000005d1"
                 ]
             )
             .WithOutputPipedToConsole("Shard server")
