@@ -45,7 +45,7 @@ public sealed class CommandPacketHandlerTests
     }
 
     [Fact]
-    public async Task HandlingPacketFromNonControllingPlayerDoesNotSetsUnitCommand()
+    public async Task HandlingPacketFromNonControllingPlayerDoesNotSetUnitCommand()
     {
         var packet = new MovePacket { UnitId = _unitId, Command = _command };
         await _sut.HandleAsync(packet, Guid.NewGuid());
