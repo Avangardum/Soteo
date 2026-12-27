@@ -115,33 +115,26 @@ public sealed partial class WebRtcCommunicator :
         )
         {
             peerConnectionAndChannels.Connection.Poll();
-
-            WebRtcPeerConnection.ConnectionState state = peerConnectionAndChannels.Connection.GetConnectionState();
-            if (state == WebRtcPeerConnection.ConnectionState.Closed && _connectedPeerIds.Remove(peerId))
+            switch (peerConnectionAndChannels.Connection.GetConnectionState())
             {
-                OnPeerDisconnected(peerId);
-                continue;
+                case WebRtcPeerConnection.ConnectionState.Closed:
+                {
+                    _peerConnectionsAndChannels.Remove(peerId);
+                    _lastPingResponseDataByPeerId.Remove(peerId);
+                    if (_connectedPeerIds.Remove(peerId))
+                        PeerDisconnected(peerId);
+                    continue;
+                }
+                case WebRtcPeerConnection.ConnectionState.Connected:
+                {
+                    if (_connectedPeerIds.Add(peerId))
+                        PeerConnected(peerId);
+                    DeserializeAndHandlePackets(peerConnectionAndChannels.ReliableChannel, peerId);
+                    DeserializeAndHandlePackets(peerConnectionAndChannels.UnreliableChannel, peerId);
+                    break;
+                }
             }
-            if (state == WebRtcPeerConnection.ConnectionState.Connected && _connectedPeerIds.Add(peerId))
-            {
-                OnPeerConnected(peerId);
-            }
-
-            DeserializeAndHandlePackets(peerConnectionAndChannels.ReliableChannel, peerId);
-            DeserializeAndHandlePackets(peerConnectionAndChannels.UnreliableChannel, peerId);
         }
-    }
-
-    private void OnPeerConnected(Guid peerId)
-    {
-        PeerConnected(peerId);
-    }
-
-    private void OnPeerDisconnected(Guid peerId)
-    {
-        _peerConnectionsAndChannels.Remove(peerId);
-        _lastPingResponseDataByPeerId.Remove(peerId);
-        PeerDisconnected(peerId);
     }
 
     private void ProcessPing(double delta)
@@ -258,7 +251,7 @@ public sealed partial class WebRtcCommunicator :
         if (_peerConnectionsAndChannels.TryGetValue(peerId, out PeerConnectionAndChannels? existing))
         {
             existing.Connection.Close();
-            OnPeerDisconnected(peerId);
+            PeerDisconnected(peerId);
         }
 
         var connection = new WebRtcPeerConnection();
