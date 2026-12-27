@@ -33,5 +33,5 @@ public interface IFromGameplayPacketSender
     /// <inheritdoc
     ///     cref="Send(Soteo.Core.Packets.Packet,System.Collections.Generic.IReadOnlyList{System.Guid},bool,bool)"
     /// />
-    void Broadcast(Packet packet, bool reliable = true, bool deferToNextTick = false);
+    void Broadcast(Packet packet, bool reliable = true, bool deferToNextTick = false, Side? toSide = null);
 }

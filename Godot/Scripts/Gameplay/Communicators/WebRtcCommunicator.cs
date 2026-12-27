@@ -6,11 +6,13 @@ using Soteo.Core.Serialization;
 
 namespace Soteo.Main.Gameplay.Communicators;
 
-/// <summary>
-/// Communicates between clients and shard servers
-/// </summary>
-public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
-    Node, IShardServerConnector, IFromGameplayPacketSender, IWebrtcPacketReceiver, INetworkDebugger, IConnectionNotifier
+public sealed partial class WebRtcCommunicator :
+    Node,
+    IShardServerConnector,
+    IFromGameplayPacketSender,
+    IFromCampaignServerCommunicator,
+    IWebrtcPacketReceiver,
+    INetworkDebugger
 {
     private const double PingInterval = 0.5;
     private const double PingTimeout = 10;
@@ -35,18 +37,20 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
     private readonly IPacketChunkCollector _packetChunkCollector;
     private readonly IPacketChunker _packetChunker;
     private readonly SideOptions _sideOptions;
+    private readonly ProcessOptions _processOptions;
 
     public long BytesSent { get; private set; }
     public long BytesReceived { get; private set; }
 
-    public WebRtcFromGameplayToGameplayCommunicator
+    public WebRtcCommunicator
     (
         IWebRtcSignalingPacketSender webRtcSignalingPacketSender,
         IPacketHandler packetHandler,
         IPacketSerializer packetSerializer,
         IPacketChunkCollector packetChunkCollector,
         IPacketChunker packetChunker,
-        SideOptions sideOptions
+        SideOptions sideOptions,
+        ProcessOptions processOptions
     )
     {
         _webRtcSignalingPacketSender = webRtcSignalingPacketSender;
@@ -55,11 +59,16 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         _packetChunkCollector = packetChunkCollector;
         _packetChunker = packetChunker;
         _sideOptions = sideOptions;
+        _processOptions = processOptions;
 
-        Name = nameof(WebRtcFromGameplayToGameplayCommunicator);
+        Name = nameof(WebRtcCommunicator);
         ProcessPriority = (int)Core.ProcessPriority.Communicator;
         ProcessPhysicsPriority = (int)Core.ProcessPriority.Communicator;
         ProcessMode = ProcessModeEnum.Always;
+
+        // todo rework
+        if (sideOptions.Side != Side.CampaignServer)
+            Task.Delay(1000).ContinueWithinContext(() => ConnectToPeer(Const.SingleplayerCampaignId)).CollectException();
     }
 
     public override void _PhysicsProcess(double delta)
@@ -108,14 +117,14 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
             peerConnectionAndChannels.Connection.Poll();
 
             WebRtcPeerConnection.ConnectionState state = peerConnectionAndChannels.Connection.GetConnectionState();
-            if (state == WebRtcPeerConnection.ConnectionState.Closed)
+            if (state == WebRtcPeerConnection.ConnectionState.Closed && _connectedPeerIds.Remove(peerId))
             {
                 OnPeerDisconnected(peerId);
                 continue;
             }
             if (state == WebRtcPeerConnection.ConnectionState.Connected && _connectedPeerIds.Add(peerId))
             {
-                PeerConnected(peerId);
+                OnPeerConnected(peerId);
             }
 
             DeserializeAndHandlePackets(peerConnectionAndChannels.ReliableChannel, peerId);
@@ -123,17 +132,21 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         }
     }
 
+    private void OnPeerConnected(Guid peerId)
+    {
+        PeerConnected(peerId);
+    }
+
     private void OnPeerDisconnected(Guid peerId)
     {
         _peerConnectionsAndChannels.Remove(peerId);
         _lastPingResponseDataByPeerId.Remove(peerId);
-        if (_connectedPeerIds.Remove(peerId))
-            PeerDisconnected(peerId);
+        PeerDisconnected(peerId);
     }
 
     private void ProcessPing(double delta)
     {
-        if (_sideOptions.Side == Side.ShardServer) return;
+        if (_sideOptions.Side != Side.Client) return;
         _pingCountdown -= delta;
         if (_pingCountdown <= 0)
         {
@@ -174,7 +187,7 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         }
         catch (Exception e)
         {
-            if (_sideOptions.Side == Side.ShardServer)
+            if (Side.FromProcessGuid(senderId) == Side.Client)
             {
                 Send(new BadInputPacket { Reason = e.Message }, [senderId]);
                 return null;
@@ -200,7 +213,8 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
                 return;
             }
 
-            // Server defers packet handling to _PhysicsProcess to ensure that all game logic is executed in it only
+            // Shard server defers packet handling to _PhysicsProcess to ensure that
+            // all game logic is executed in it only
             if (_sideOptions.Side == Side.ShardServer && !_isPhysicsProcess)
                 _handleNextTickQueue.Enqueue((packet, senderId));
             else
@@ -208,7 +222,7 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         }
         catch (BadPacketException e)
         {
-            if (_sideOptions.Side == Side.ShardServer)
+            if (Side.FromProcessGuid(senderId) == Side.Client)
                 Send(new BadInputPacket { Reason = e.Message }, [senderId]);
             else
                 AsyncExceptionCollector.Collect(e);
@@ -233,10 +247,8 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         }
     }
 
-    public void ConnectToShardServer(Guid id)
+    public void ConnectToPeer(Guid id)
     {
-        if (_sideOptions.Side == Side.ShardServer) throw new InvalidOperationException();
-
         WebRtcPeerConnection connection = CreateConnection(id);
         connection.CreateOffer();
     }
@@ -288,12 +300,28 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         });
     }
 
-    public void Broadcast(Packet packet, bool reliable = true, bool deferToNextTick = false) =>
-        Send(packet, _peerConnectionsAndChannels.Keys.ToList(), reliable, deferToNextTick);
+    // TODO Several methods use bool flags, refactor.
+
+    // TODO Rethink broadcasting API.
+
+    public void Broadcast(Packet packet, bool reliable = true, bool deferToNextTick = false, Side? toSide = null)
+    {
+        List<Guid> receiverIds = toSide == null ? _peerConnectionsAndChannels.Keys.ToList() :
+            _peerConnectionsAndChannels.Keys.Where(it => Side.FromProcessGuid(it) == toSide).ToList();
+        Send(packet, receiverIds, reliable, deferToNextTick);
+    }
+
+    public void BroadcastToAll(Packet packet) => Broadcast(packet);
+
+    public void BroadcastToShardServers(Packet packet) =>
+        Send(packet, _peerConnectionsAndChannels.Keys.Where(it => Side.FromProcessGuid(it) == Side.ShardServer).ToList());
+
+    public void BroadcastToClients(Packet packet) =>
+        Send(packet, _peerConnectionsAndChannels.Keys.Where(it => Side.FromProcessGuid(it) == Side.Client).ToList());
 
     public void Send(Packet packet, IReadOnlyList<Guid> receiverIds, bool reliable = true, bool deferToNextTick = false)
     {
-        // There is an undocumented packet size limit, so large packets are chunked
+        // There is an undocumented packet size limit, so large packets are chunked.
         byte[][] chunks = _packetChunker.SplitIntoChunks(packet, maxChunkSize: 250000);
         foreach (Guid receiverId in receiverIds)
         {
@@ -312,13 +340,16 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
             }
         }
     }
+    // todo merge these two
+    public void SendTo(Packet packet, params IEnumerable<Guid> receiverIds) => Send(packet, receiverIds.ToList());
 
     public void ReceiveWebRtcSdpPacket(WebRtcSdpPacket packet)
     {
-        string type = _sideOptions.Side == Side.ShardServer ? "offer" : "answer";
-        WebRtcPeerConnection? connection = _sideOptions.Side == Side.ShardServer ? CreateConnection(packet.PeerId) :
+        // todo include type in packet
+        bool isOffer = _sideOptions.Side == Side.CampaignServer || Side.FromProcessGuid(packet.PeerId) == Side.Client;
+        WebRtcPeerConnection? connection = isOffer ? CreateConnection(packet.PeerId) :
             _peerConnectionsAndChannels.GetValueOrDefault(packet.PeerId)?.Connection;
-        connection?.SetRemoteDescription(type, packet.Sdp).ShouldBeOk();
+        connection?.SetRemoteDescription(isOffer ? "offer" : "answer", packet.Sdp).ShouldBeOk();
     }
 
     public void ReceiveWebrtcIceCandidatePacket(WebRtcIceCandidatePacket packet)
@@ -336,6 +367,9 @@ public sealed partial class WebRtcFromGameplayToGameplayCommunicator :
         double rtt = (data.ReceivedAtUtc - data.SentAtUtc).TotalSeconds;
         return timeSinceLastResponse > 3 * PingInterval ? Math.Max(timeSinceOldestUnansweredPing, rtt) : rtt;
     }
+
+    public void RelayFrom(RelayedPacket packet, Guid senderId) =>
+        Send(packet with { PeerId = _processOptions.ProcessGuid }, [packet.PeerId]);
 
     private record PeerConnectionAndChannels
     (

@@ -18,7 +18,8 @@ public sealed class CampaignSnapshotManagerTests
     public CampaignSnapshotManagerTests()
     {
         _timeProvider = new FakeTimeProvider();
-        _userRepo = new UserRepository(ShardServerAllowlist.Disabled(), _timeProvider);
+        _userRepo =
+            new UserRepository(ShardServerAllowlist.Disabled(), _timeProvider, Substitute.For<IConnectionNotifier>());
         _trackerRepo = new PlayerCharacterTrackerRepository();
         _packetSender = new FakePacketSender(() => _sut.Required());
         _consistencyValidator = new FakeConsistencyValidator();

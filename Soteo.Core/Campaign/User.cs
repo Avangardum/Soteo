@@ -3,7 +3,7 @@ using Soteo.Core.Snapshots;
 namespace Soteo.Core.Campaign;
 
 /// <summary>
-/// Campaign server object representing a user. User can be any other party connected to the campaign server such as
+/// Campaign server object representing a user. User can be any other process connected to the campaign server such as
 /// a player client or a shard server.
 /// </summary>
 public sealed record User

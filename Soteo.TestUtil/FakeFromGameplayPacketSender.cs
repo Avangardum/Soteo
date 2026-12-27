@@ -1,3 +1,4 @@
+using Soteo.Core;
 using Soteo.Core.Networking;
 using Soteo.Core.Packets;
 
@@ -18,7 +19,7 @@ public sealed class FakeFromGameplayPacketSender : IFromGameplayPacketSender
         }
     }
 
-    public void Broadcast(Packet packet, bool reliable = true, bool deferToNextTick = false) =>
+    public void Broadcast(Packet packet, bool reliable = true, bool deferToNextTick = false, Side? toSide = null) =>
         _broadcastPackets.Add(packet);
 
     public IReadOnlyList<Packet> PacketsSentTo(Guid id)

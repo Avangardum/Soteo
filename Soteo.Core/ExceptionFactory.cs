@@ -11,7 +11,7 @@ public static class ExceptionFactory
     public static BadPacketException PacketHandlerNotFound(Type packetType, Side side)
     {
         var message = $"Packet handler for packet type {packetType} and side {side} was not found. " +
-            $"Make sure the handler exists, is public, decorated with [Sides(Side.{side})]" +
+            $"Make sure the handler exists, is public, decorated with [Sides(Side.{side})] " +
             $"and its assembly is passed to TypeLocator.";
         return new BadPacketException(message);
     }

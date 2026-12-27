@@ -20,8 +20,6 @@ using Soteo.Main.Gameplay.Communicators;
 using Soteo.Main.Gameplay.EntityNodes;
 using Soteo.Main.Gameplay.Ui;
 using Palette = Soteo.Main.Gameplay.Ui.Palette;
-using WebRtcFromGameplayToGameplayCommunicator = Soteo.Main.Gameplay.Communicators.WebRtcFromGameplayToGameplayCommunicator;
-using WebSocketFromGameplayToCampaignServerCommunicator = Soteo.Main.Gameplay.Communicators.WebSocketFromGameplayToCampaignServerCommunicator;
 
 namespace Soteo.Main.Gameplay;
 
@@ -37,13 +35,11 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
     private readonly TaskCompletionSource _synchronizedCampaignStateInitializedTcs = new();
     private readonly TaskCompletionSource _campaignInitializedTcs = new();
 
-    private LogInScreenNode? _logIScreenNode;
     private HudNode? _hudNode;
     private DebugScreenNode? _debugScreenNode;
     private CampaignScreenNode? _campaignScreenNode;
     private Node2D? _shardRoot;
-    private WebSocketFromGameplayToCampaignServerCommunicator? _webSocketCampaignServerCommunicator;
-    private WebRtcFromGameplayToGameplayCommunicator? _webRtcGameplayCommunicator;
+    private WebRtcCommunicator? _webRtcGameplayCommunicator;
     private ProcessPublisher? _processPublisher;
     private SoteoCamera? _camera;
     private ILogger<GameplayMain>? _logger;
@@ -67,7 +63,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         GetNodes();
         CreateSingletonNodes();
         CreateSingletonServices();
-        _logger.Required().LogInformation($"Started with PID {Process.GetCurrentProcess().Id}");
+        _logger.Required().LogInformation($"Started with PID {Process.GetCurrentProcess().Id}"); // todo do the same on campaign server
 
         if (Config.Side == Side.ShardServer)
             await ServerInitAsync();
@@ -144,24 +140,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddAlias<IPauseRepository, SynchronizedCampaignStatePuppetRepository>();
         services.AddSingleton<SceneTreePauser>();
         services.AddSingleton<ICrossInventoryHelper, CrossInventoryHelper>();
-        services.AddSingleton<WebSocketFromGameplayToCampaignServerCommunicator>
-        (
-            _ => _webSocketCampaignServerCommunicator.Required()
-        );
-        services.AddAlias<ICampaignServerConnector, WebSocketFromGameplayToCampaignServerCommunicator>();
-        services.AddAlias
-        <
-            IFromGameplayToCampaignServerPacketSender,
-            WebSocketFromGameplayToCampaignServerCommunicator
-        >();
-        services.AddSingleton<IFromGameplayPacketSender>
-        (
-            _ => new RoutingPacketSender
-            (
-                _webSocketCampaignServerCommunicator.Required(),
-                _webRtcGameplayCommunicator.Required()
-            )
-        );
+        services.AddSingleton<IFromGameplayPacketSender>(_ => _webRtcGameplayCommunicator.Required());
         services.AddSingleton<IWebrtcPacketReceiver>(_ => _webRtcGameplayCommunicator.Required());
         services.AddSingleton<INetworkDebugger>(_ => _webRtcGameplayCommunicator.Required());
         services.AddSingleton<IConnectionNotifier>(_ => _webRtcGameplayCommunicator.Required());
@@ -196,8 +175,6 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddTransient(typeof(ServerDependency<>), typeof(ServerDependency<>.Null));
         services.AddTransient(typeof(ClientDependency<>), typeof(ClientDependency<>.NotNull));
 
-        services.AddSingleton<LogInScreenNode>(_ => _logIScreenNode.Required());
-        services.AddSingleton<LogInScreen>();
         services.AddSingleton<ICamera>(_ => _camera.Required());
         services.AddSingleton<HudNode>(_ => _hudNode.Required());
         services.AddSingleton<IHud, Hud>();
@@ -224,11 +201,8 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
     {
         _processPublisher = new ProcessPublisher().Also(it => AddChild(it));
 
-        _webSocketCampaignServerCommunicator = ActivatorUtilities
-            .CreateInstance<WebSocketFromGameplayToCampaignServerCommunicator>(_rootServiceProvider.Required())
-            .Also(it => AddChild(it));
         _webRtcGameplayCommunicator = ActivatorUtilities
-            .CreateInstance<WebRtcFromGameplayToGameplayCommunicator>(_rootServiceProvider)
+            .CreateInstance<WebRtcCommunicator>(_rootServiceProvider.Required())
             .Also(it => AddChild(it));
 
         if (Config.Side == Side.Client)
@@ -237,7 +211,6 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
             var ui = GetNode<CanvasLayer>("Ui").Required();
             _hudNode = HudNode.Instantiate().Also(it => ui.AddChild(it));
             AddChild(ActivatorUtilities.CreateInstance<InputHandler>(_rootServiceProvider));
-            _logIScreenNode = LogInScreenNode.Instantiate().Also(it => ui.AddChild(it));
             _debugScreenNode = DebugScreenNode.Instantiate().Also(it => ui.AddChild(it));
             _campaignScreenNode = CampaignScreenNode.Instantiate().Also(it => ui.AddChild(it));
         }
@@ -258,7 +231,6 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
 
         if (Config.Side == Side.Client)
         {
-            _rootServiceProvider.Required().GetRequiredService<LogInScreen>();
             _rootServiceProvider.Required().GetRequiredService<DebugScreen>();
             _rootServiceProvider.Required().GetRequiredService<IHud>();
             _rootServiceProvider.Required().GetRequiredService<CampaignScreen>();

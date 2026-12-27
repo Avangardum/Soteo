@@ -10,6 +10,8 @@ using Soteo.Core.Persistence;
 using Soteo.Core.Serialization;
 using Soteo.Core.Serialization.Packets;
 using Soteo.Core.Snapshots;
+using Soteo.Main.Gameplay;
+using Soteo.Main.Gameplay.Communicators;
 using File = System.IO.File;
 using Path = System.IO.Path;
 
@@ -19,7 +21,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
 {
     private readonly Dictionary<Guid, TaskCompletionSource> _shardServerLocalInitDoneTcs = new();
 
-    private IFromCampaignServerCommunicator? _communicator;
+    private WebRtcCommunicator? _communicator;
     private IServiceProvider? _serviceProvider;
     private CampaignSnapshotManager? _snapshotManager;
     private ICampaignSnapshotSerializer? _snapshotSerializer;
@@ -38,8 +40,8 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
     {
         var serviceCollection = new ServiceCollection();
         RegisterServices(serviceCollection);
-        CreateSingletonNodes();
         _serviceProvider = serviceCollection.BuildServiceProvider();
+        CreateSingletonNodes();
         CreateSingletonServices();
 
         IReadOnlyList<Guid> shardIds = _serviceProvider.GetRequiredService<CampaignOptions>().ShardIds;
@@ -75,8 +77,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
 
     private void CreateSingletonServices()
     {
-        _communicator = _serviceProvider.Required().GetRequiredService<IFromCampaignServerCommunicator>();
-        _snapshotManager = _serviceProvider.GetRequiredService<CampaignSnapshotManager>();
+        _snapshotManager = _serviceProvider.Required().GetRequiredService<CampaignSnapshotManager>();
         _snapshotSerializer = _serviceProvider.GetRequiredService<ICampaignSnapshotSerializer>();
         _userRepo = _serviceProvider.GetRequiredService<IUserRepository>();
         _synchronizedCampaignStateRepo =
@@ -138,11 +139,6 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         }
     }
 
-    public override void _Process(double delta)
-    {
-        _communicator.Required().Poll();
-    }
-
     private void RegisterServices(IServiceCollection services)
     {
         Config.AddToServiceCollection(services);
@@ -156,6 +152,9 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         services.AddSingleton<IPlayerCharacterTrackerRepository, PlayerCharacterTrackerRepository>();
         services.AddSingleton<IPacketHandler, CampaignServerRoutingPacketHandler>();
         services.AddSingleton<IPacketSerializer, RoutingPacketSerializer>();
+        services.AddSingleton<WebRtcCommunicator>(_ => _communicator.Required());
+        services.AddAlias<IFromCampaignServerCommunicator, WebRtcCommunicator>();
+        services.AddAlias<IWebrtcPacketReceiver, WebRtcCommunicator>();
         services.AddAlias<IFromCampaignServerPacketSender, IFromCampaignServerCommunicator>();
         services.AddAlias<IConnectionNotifier, IFromCampaignServerCommunicator>();
         services.AddSingleton<SerializationHelper, SerializationHelper>();
@@ -173,10 +172,12 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
             ShardServerAllowlist.Enabled(sp.GetRequiredService<CampaignOptions>().ShardIds));
         services.AddSingleton<ISynchronizedCampaignStateRepository, SynchronizedCampaignStateRepository>();
         services.AddSingleton<IProcessPublisher>(_ => _processPublisher.Required());
-        services.AddSingleton<IFromCampaignServerCommunicator, WebSocketFromCampaignServerToGameplayCommunicator>();
         services.AddSingleton(GetTree());
         services.AddSingleton<ProcessObserver>();
         services.AddSingleton<WebSocketToLauncherCommunicator>();
+        services.AddAlias<IWebRtcSignalingPacketSender , WebSocketToLauncherCommunicator>();
+        services.AddSingleton<IPacketChunkCollector, PacketChunkCollector>();
+        services.AddSingleton<IPacketChunker, PacketChunker>();
 
         foreach (Type type in PacketSerializer.AllTypes(typeLocator))
             services.AddSingleton(type);
@@ -188,6 +189,8 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
     private void CreateSingletonNodes()
     {
         _processPublisher = new ProcessPublisher().Also(it => AddChild(it));
+        _communicator = ActivatorUtilities.CreateInstance<WebRtcCommunicator>(_serviceProvider.Required())
+            .Also(it => AddChild(it));
     }
 
     public void ReceiveShardServerInitAwaitingCampaignServerInitPacket(Guid senderId)

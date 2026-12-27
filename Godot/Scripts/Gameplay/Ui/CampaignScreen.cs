@@ -85,7 +85,7 @@ public sealed class CampaignScreen
             Const.SingleplayerCampaignId
         );
 
-        _shardServerConnector.ConnectToShardServer(_selectedShardId.Value);
+        _shardServerConnector.ConnectToPeer(_selectedShardId.Value);
         _shardLoader.LoadShard(_selectedShardId.Value);
         _currentCharIdRepo.Id = _selectedCharacterId;
         _visibleShardIdRepo.Id = _selectedShardId;
@@ -96,7 +96,7 @@ public sealed class CampaignScreen
     {
         if (_selectedShardId == null) return;
 
-        _shardServerConnector.ConnectToShardServer(_selectedShardId.Value);
+        _shardServerConnector.ConnectToPeer(_selectedShardId.Value);
         _shardLoader.LoadShard(_selectedShardId.Value);
         _visibleShardIdRepo.Id = _selectedShardId;
         _node.Visible = false;

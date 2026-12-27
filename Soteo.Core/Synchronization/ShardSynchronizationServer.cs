@@ -89,7 +89,7 @@ public sealed class ShardSynchronizationServer : IShardSynchronizationServer, ID
                 ServerLoad = _frameStopwatch.ElapsedSincePhysicsProcess * Const.TicksPerSecond,
                 Delta = shardDelta
             };
-            _packetSender.Broadcast(shardDeltaPacket, deferToNextTick: true);
+            _packetSender.Broadcast(shardDeltaPacket, deferToNextTick: true, toSide: Side.Client);
         }
 
         _prevShardSnapshot = snapshot;

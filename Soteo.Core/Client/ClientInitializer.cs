@@ -7,7 +7,6 @@ public sealed class ClientInitializer
 
     public ClientInitializer
     (
-        ICampaignServerConnector campaignServerConnector,
         ISynchronizedCampaignStatePuppetRepository synchronizedCampaignStateRepo,
         IInitializationRepository initRepo
     )
@@ -15,11 +14,6 @@ public sealed class ClientInitializer
         _synchronizedCampaignStateRepo = synchronizedCampaignStateRepo;
         _initRepo = initRepo;
 
-        campaignServerConnector.Connected += OnConnected;
-    }
-
-    private void OnConnected()
-    {
         InitAsync().CollectException();
     }
 

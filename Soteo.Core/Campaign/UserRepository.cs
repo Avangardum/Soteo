@@ -3,23 +3,41 @@ using Soteo.Core.Snapshots;
 namespace Soteo.Core.Campaign;
 
 /// <inheritdoc cref="IUserRepository" />
-public class UserRepository
-(
-    IShardServerAllowlist shardServerAllowlist,
-    TimeProvider timeProvider
-) : Dictionary<Guid, User>, IUserRepository
+public class UserRepository : Dictionary<Guid, User>, IUserRepository
 {
     private TaskCompletionSource _userConnectedTcs = new();
+    private readonly IShardServerAllowlist _shardServerAllowlist;
+    private readonly TimeProvider _timeProvider;
+
+    public UserRepository
+    (
+        IShardServerAllowlist shardServerAllowlist,
+        TimeProvider timeProvider,
+        IConnectionNotifier connectionNotifier
+    )
+    {
+        _shardServerAllowlist = shardServerAllowlist;
+        _timeProvider = timeProvider;
+
+        connectionNotifier.PeerConnected += OnConnected;
+        connectionNotifier.PeerDisconnected += OnDisconnected;
+    }
 
     public void Add(User user) => Add(user.Id, user);
 
-    public void OnConnected(IDictionary<string, object> claims)
+    private void OnConnected(Guid id)
     {
-        Guid id = Guid.Parse((string)claims["sub"]);
-        bool isShard = claims.ContainsKey("shard");
+        Side side = Side.FromProcessGuid(id);
 
-        if (isShard && shardServerAllowlist.IsEnabled && !shardServerAllowlist.AllowedShardIds.Contains(id))
+        if
+        (
+            side == Side.ShardServer &&
+            _shardServerAllowlist.IsEnabled &&
+            !_shardServerAllowlist.AllowedShardIds.Contains(id)
+        )
+        {
             throw new Exception($"Unexpected connection from shard server {id}");
+        }
 
         if (TryGetValue(id, out User? user))
         {
@@ -31,8 +49,9 @@ public class UserRepository
             {
                 Id = id,
                 IsConnected = true,
-                IsPlayer = claims.ContainsKey("player"),
-                IsShard = isShard
+                IsPlayer = side == Side.Client,
+                IsShard = side == Side.ShardServer
+                // TODO Store side instead of bool flags.
             };
             Add(id, user);
         }
@@ -42,7 +61,7 @@ public class UserRepository
         oldUserConnectedTcs.SetResult();
     }
 
-    public void OnDisconnected(Guid id)
+    private void OnDisconnected(Guid id)
     {
         if (TryGetValue(id, out User? user))
             user.IsConnected = false;
@@ -60,7 +79,7 @@ public class UserRepository
 
     public async Task WaitForUsersToConnectAsync(IReadOnlyList<Guid> ids, double timeout)
     {
-        Task timeoutTask = Task.Delay(TimeSpan.FromSeconds(timeout), timeProvider);
+        Task timeoutTask = Task.Delay(TimeSpan.FromSeconds(timeout), _timeProvider);
 
     retry:
         foreach (Guid id in ids)
