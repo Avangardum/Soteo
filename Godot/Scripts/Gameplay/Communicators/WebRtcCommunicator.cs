@@ -319,10 +319,10 @@ public sealed partial class WebRtcCommunicator :
         foreach (Guid receiverId in receiverIds)
         {
             PeerConnectionAndChannels? connectionAndChannels;
-            if (!_peerConnectionsAndChannels.TryGetValue(receiverId, out connectionAndChannels)) continue;
+            if (!_peerConnectionsAndChannels.TryGetValue(receiverId, out connectionAndChannels)) continue; // todo retry before dropping a packet then log a warning
             WebRtcDataChannel channel =
                 reliable ? connectionAndChannels.ReliableChannel : connectionAndChannels.UnreliableChannel;
-            if (channel.GetReadyState() != WebRtcDataChannel.ChannelState.Open) continue;
+            if (channel.GetReadyState() != WebRtcDataChannel.ChannelState.Open) continue; // todo retry before dropping a packet then log a warning
             foreach (byte[] chunk in chunks)
             {
                 if (deferToNextTick)
