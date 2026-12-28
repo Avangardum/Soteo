@@ -91,11 +91,23 @@ public sealed class WebSocketFromLauncherToLocalProcessCommunicator
             throw new InvalidOperationException($"Unknown packet type {packet.GetType()}");
     }
 
-    private void SendTo(Packet packet, Guid receiverId)
+    private async void SendTo(Packet packet, Guid receiverId)
     {
-        if (!_wsPeersByUserId.TryGetValue(receiverId, out WebSocketPeer? wsPeer)) return;
-        if (wsPeer.GetReadyState() != WebSocketPeer.State.Open) return;
-
-        wsPeer.PutPacket(_packetSerializer.Serialize(packet)).ShouldBeOk();
+        try
+        {
+            WebSocketPeer? wsPeer = null;
+            await Wait.ForConditionAsync
+            (
+                () => _wsPeersByUserId.TryGetValue(receiverId, out wsPeer) &&
+                    wsPeer.GetReadyState() == WebSocketPeer.State.Open,
+                interval: TimeSpan.FromSeconds(0.25),
+                timeout: TimeSpan.FromSeconds(5)
+            );
+            wsPeer.Required().PutPacket(_packetSerializer.Serialize(packet)).ShouldBeOk();
+        }
+        catch (Exception e)
+        {
+            AsyncExceptionCollector.Collect(e);
+        }
     }
 }

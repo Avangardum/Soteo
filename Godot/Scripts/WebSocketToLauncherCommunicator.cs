@@ -57,9 +57,21 @@ public sealed class WebSocketToLauncherCommunicator : IWebRtcSignalingPacketSend
         }
     }
 
-    public void SendPacket(WebRtcSignalingPacket packet)
+    public async void SendPacket(WebRtcSignalingPacket packet)
     {
-        if (_wsPeer.GetReadyState() != WebSocketPeer.State.Open) return;
-        _wsPeer.PutPacket(_packetSerializer.Serialize(packet)).ShouldBeOk();
+        try
+        {
+            await Wait.ForConditionAsync
+            (
+                () => _wsPeer.GetReadyState() == WebSocketPeer.State.Open,
+                interval: TimeSpan.FromSeconds(0.25),
+                timeout: TimeSpan.FromSeconds(5)
+            );
+            _wsPeer.PutPacket(_packetSerializer.Serialize(packet)).ShouldBeOk();
+        }
+        catch (Exception e)
+        {
+            AsyncExceptionCollector.Collect(e);
+        }
     }
 }

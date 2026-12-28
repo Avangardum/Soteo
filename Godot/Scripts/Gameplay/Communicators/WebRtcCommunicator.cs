@@ -65,10 +65,6 @@ public sealed partial class WebRtcCommunicator :
         ProcessPriority = (int)Core.ProcessPriority.Communicator;
         ProcessPhysicsPriority = (int)Core.ProcessPriority.Communicator;
         ProcessMode = ProcessModeEnum.Always;
-
-        // todo rework
-        if (sideOptions.Side != Side.CampaignServer)
-            Task.Delay(1000).ContinueWithinContext(() => ConnectToPeer(Const.SingleplayerCampaignId)).CollectException();
     }
 
     public override void _PhysicsProcess(double delta)
@@ -107,6 +103,9 @@ public sealed partial class WebRtcCommunicator :
     {
         if (_didPollThisFrame) return;
         _didPollThisFrame = true;
+
+        if (_sideOptions.Side != Side.CampaignServer)
+            ConnectToPeer(Const.SingleplayerCampaignId);
 
         foreach
         (
@@ -242,6 +241,7 @@ public sealed partial class WebRtcCommunicator :
 
     public void ConnectToPeer(Guid id)
     {
+        if (_peerConnectionsAndChannels.ContainsKey(id)) return;
         WebRtcPeerConnection connection = CreateConnection(id);
         connection.CreateOffer();
     }

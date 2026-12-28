@@ -81,9 +81,9 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         _logger.Required().LogInformation("Initializing");
         using var timeout = new DisposableTimeout
         (
-            _rootServiceProvider.GetRequiredService<TimeProvider>(),
             TimeSpan.FromSeconds(30),
-            () => throw new TimeoutException("Initialization timed out")
+            () => throw new TimeoutException("Initialization timed out"),
+            _rootServiceProvider.GetRequiredService<TimeProvider>()
         );
         await _serverSnapshotReplicatedOrNoSnapshotConfirmedTcs.Task;
         await _synchronizedCampaignStateInitializedTcs.Task;

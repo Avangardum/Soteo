@@ -5,8 +5,9 @@ public sealed class DisposableTimeout : IDisposable
     private Action _onTimeout;
     private bool _isDisposed;
 
-    public DisposableTimeout(TimeProvider timeProvider, TimeSpan timeout, Action onTimeout)
+    public DisposableTimeout(TimeSpan timeout, Action onTimeout, TimeProvider? timeProvider = null)
     {
+        timeProvider ??= TimeProvider.System;
         _onTimeout = onTimeout;
         Task.Delay(timeout, timeProvider).ContinueWithinContext(OnTimeout).CollectException();
     }
