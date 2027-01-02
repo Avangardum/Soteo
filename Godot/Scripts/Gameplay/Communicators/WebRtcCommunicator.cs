@@ -251,7 +251,8 @@ public sealed partial class WebRtcCommunicator :
         if (_peerConnectionsAndChannels.TryGetValue(peerId, out PeerConnectionAndChannels? existing))
         {
             existing.Connection.Close();
-            PeerDisconnected(peerId);
+            if (_connectedPeerIds.Remove(peerId))
+                PeerDisconnected(peerId);
         }
 
         var connection = new WebRtcPeerConnection();
