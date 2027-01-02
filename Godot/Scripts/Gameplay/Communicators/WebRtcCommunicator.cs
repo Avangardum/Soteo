@@ -362,7 +362,7 @@ public sealed partial class WebRtcCommunicator :
     }
 
     public void RelayFrom(RelayedPacket packet, Guid senderId) =>
-        Send(packet with { PeerId = _processOptions.ProcessGuid }, [packet.PeerId]);
+        Send(packet with { PeerId = senderId }, [packet.PeerId]);
 
     private record PeerConnectionAndChannels
     (
