@@ -5,6 +5,7 @@ public sealed class WebrtcSdpPacketSerializer(SerializationHelper s) : PacketSer
     protected override void SerializeCore(WebRtcSdpPacket packet, Stream stream)
     {
         s.SerializeGuid(packet.PeerId, stream);
+        s.SerializeString(packet.Type, stream);
         s.SerializeString(packet.Sdp, stream);
     }
 
@@ -13,6 +14,7 @@ public sealed class WebrtcSdpPacketSerializer(SerializationHelper s) : PacketSer
         return new WebRtcSdpPacket
         {
             PeerId = s.DeserializeGuid(stream),
+            Type = s.DeserializeString(stream),
             Sdp = s.DeserializeString(stream)
         };
     }

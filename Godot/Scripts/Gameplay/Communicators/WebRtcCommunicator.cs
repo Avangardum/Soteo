@@ -279,7 +279,7 @@ public sealed partial class WebRtcCommunicator :
     private void OnSessionDescriptionCreated(string type, string sdp, Guid peerId)
     {
         _peerConnectionsAndChannels[peerId].Connection.SetLocalDescription(type, sdp);
-        _webRtcSignalingPacketSender.SendPacket(new WebRtcSdpPacket { Sdp = sdp, PeerId = peerId } );
+        _webRtcSignalingPacketSender.SendPacket(new WebRtcSdpPacket { Type = type, Sdp = sdp, PeerId = peerId } );
     }
 
     private void OnIceCandidateCreated(string media, long index, String name, Guid peerId)
@@ -292,10 +292,6 @@ public sealed partial class WebRtcCommunicator :
             PeerId = peerId
         });
     }
-
-    // TODO Several methods use bool flags, refactor.
-
-    // TODO Rethink broadcasting API.
 
     public void Send
     (
@@ -310,14 +306,14 @@ public sealed partial class WebRtcCommunicator :
         foreach (Guid receiverId in receiverIds)
         {
             PeerConnectionAndChannels? connectionAndChannels;
-            if (!_peerConnectionsAndChannels.TryGetValue(receiverId, out connectionAndChannels)) continue; // todo retry before dropping a packet then log a warning
+            if (!_peerConnectionsAndChannels.TryGetValue(receiverId, out connectionAndChannels)) continue;
             WebRtcDataChannel webRtcChannel = channel switch
             {
                 Channel.Reliable => connectionAndChannels.ReliableChannel,
                 Channel.Unreliable => connectionAndChannels.UnreliableChannel,
                 _ => throw new ArgumentOutOfRangeException()
             };
-            if (webRtcChannel.GetReadyState() != WebRtcDataChannel.ChannelState.Open) continue; // todo retry before dropping a packet then log a warning
+            if (webRtcChannel.GetReadyState() != WebRtcDataChannel.ChannelState.Open) continue;
             foreach (byte[] chunk in chunks)
                 SendChunk(chunk, webRtcChannel, timing);
         }
