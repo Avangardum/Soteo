@@ -9,8 +9,8 @@ namespace Soteo.Main.Gameplay.Communicators;
 public sealed partial class WebRtcCommunicator :
     Node,
     IShardServerConnector,
-    IFromGameplayPacketSender,
-    IFromCampaignServerCommunicator,
+    IPacketSender,
+    IConnectionNotifier,
     IWebrtcPacketReceiver,
     INetworkDebugger
 {
@@ -144,7 +144,7 @@ public sealed partial class WebRtcCommunicator :
         {
             _pingCountdown += PingInterval;
             var newPingId = Guid.NewGuid();
-            Broadcast(new PingPacket { Id = newPingId, IsResponse = false }, reliable: false);
+            Send(new PingPacket { Id = newPingId, IsResponse = false }, [Side.ShardServer], Channel.Unreliable);
             var utcNow = DateTime.UtcNow;
             _pingSendTimeUtc[newPingId] = utcNow;
 
@@ -235,7 +235,7 @@ public sealed partial class WebRtcCommunicator :
         }
         else
         {
-            Send(packet with { IsResponse = true }, [senderId], reliable: false);
+            Send(packet with { IsResponse = true }, [senderId], Channel.Unreliable);
         }
     }
 
@@ -297,22 +297,13 @@ public sealed partial class WebRtcCommunicator :
 
     // TODO Rethink broadcasting API.
 
-    public void Broadcast(Packet packet, bool reliable = true, bool deferToNextTick = false, Side? toSide = null)
-    {
-        List<Guid> receiverIds = toSide == null ? _peerConnectionsAndChannels.Keys.ToList() :
-            _peerConnectionsAndChannels.Keys.Where(it => Side.FromProcessGuid(it) == toSide).ToList();
-        Send(packet, receiverIds, reliable, deferToNextTick);
-    }
-
-    public void BroadcastToAll(Packet packet) => Broadcast(packet);
-
-    public void BroadcastToShardServers(Packet packet) =>
-        Send(packet, _peerConnectionsAndChannels.Keys.Where(it => Side.FromProcessGuid(it) == Side.ShardServer).ToList());
-
-    public void BroadcastToClients(Packet packet) =>
-        Send(packet, _peerConnectionsAndChannels.Keys.Where(it => Side.FromProcessGuid(it) == Side.Client).ToList());
-
-    public void Send(Packet packet, IReadOnlyList<Guid> receiverIds, bool reliable = true, bool deferToNextTick = false)
+    public void Send
+    (
+        Packet packet,
+        IEnumerable<Guid> receiverIds,
+        Channel channel = Channel.Reliable,
+        SendTiming timing = SendTiming.NextTick
+    )
     {
         // There is an undocumented packet size limit, so large packets are chunked.
         byte[][] chunks = _packetChunker.SplitIntoChunks(packet, maxChunkSize: 250000);
@@ -320,21 +311,51 @@ public sealed partial class WebRtcCommunicator :
         {
             PeerConnectionAndChannels? connectionAndChannels;
             if (!_peerConnectionsAndChannels.TryGetValue(receiverId, out connectionAndChannels)) continue; // todo retry before dropping a packet then log a warning
-            WebRtcDataChannel channel =
-                reliable ? connectionAndChannels.ReliableChannel : connectionAndChannels.UnreliableChannel;
-            if (channel.GetReadyState() != WebRtcDataChannel.ChannelState.Open) continue; // todo retry before dropping a packet then log a warning
-            foreach (byte[] chunk in chunks)
+            WebRtcDataChannel webRtcChannel = channel switch
             {
-                if (deferToNextTick)
-                    _sendNextTickQueue.Enqueue((channel, chunk));
-                else
-                    channel.PutPacket(chunk).ShouldBeOk();
-                BytesSent += chunk.Length;
-            }
+                Channel.Reliable => connectionAndChannels.ReliableChannel,
+                Channel.Unreliable => connectionAndChannels.UnreliableChannel,
+                _ => throw new ArgumentOutOfRangeException()
+            };
+            if (webRtcChannel.GetReadyState() != WebRtcDataChannel.ChannelState.Open) continue; // todo retry before dropping a packet then log a warning
+            foreach (byte[] chunk in chunks)
+                SendChunk(chunk, webRtcChannel, timing);
         }
     }
-    // todo merge these two
-    public void SendTo(Packet packet, params IEnumerable<Guid> receiverIds) => Send(packet, receiverIds.ToList());
+
+    private void SendChunk(byte[] chunk, WebRtcDataChannel webRtcChannel, SendTiming timing)
+    {
+        switch (timing)
+        {
+            case SendTiming.Immediate:
+            {
+                webRtcChannel.PutPacket(chunk).ShouldBeOk();
+                break;
+            }
+            case SendTiming.NextTick:
+            {
+                _sendNextTickQueue.Enqueue((webRtcChannel, chunk));
+                break;
+            }
+            default:
+            {
+                throw new ArgumentOutOfRangeException();
+            }
+        }
+        BytesSent += chunk.Length;
+    }
+
+    public void Send
+    (
+        Packet packet,
+        IEnumerable<Side> receiverSides,
+        Channel channel = Channel.Reliable,
+        SendTiming timing = SendTiming.NextTick
+    )
+    {
+        IEnumerable<Guid> receiverIds = _connectedPeerIds.Where(it => receiverSides.Contains(Side.FromProcessGuid(it)));
+        Send(packet, receiverIds, channel, timing);
+    }
 
     public void ReceiveWebRtcSdpPacket(WebRtcSdpPacket packet)
     {

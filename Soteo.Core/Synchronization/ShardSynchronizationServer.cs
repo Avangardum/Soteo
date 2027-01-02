@@ -6,7 +6,7 @@ namespace Soteo.Core.Synchronization;
 public sealed class ShardSynchronizationServer : IShardSynchronizationServer, IDisposable
 {
     private readonly IEntitySnapshotManager _entitySnapshotManager;
-    private readonly IFromGameplayPacketSender _packetSender;
+    private readonly IPacketSender _packetSender;
     private readonly IConnectionNotifier _connectionNotifier;
     private readonly IFrameStopwatch _frameStopwatch;
     private readonly IPauseRepository _pauseRepo;
@@ -20,7 +20,7 @@ public sealed class ShardSynchronizationServer : IShardSynchronizationServer, ID
     public ShardSynchronizationServer
     (
         IEntitySnapshotManager entitySnapshotManager,
-        IFromGameplayPacketSender packetSender,
+        IPacketSender packetSender,
         IConnectionNotifier connectionNotifier,
         IProcessPublisher processPublisher,
         IFrameStopwatch frameStopwatch,
@@ -89,7 +89,7 @@ public sealed class ShardSynchronizationServer : IShardSynchronizationServer, ID
                 ServerLoad = _frameStopwatch.ElapsedSincePhysicsProcess * Const.TicksPerSecond,
                 Delta = shardDelta
             };
-            _packetSender.Broadcast(shardDeltaPacket, deferToNextTick: true, toSide: Side.Client);
+            _packetSender.Send(shardDeltaPacket, Side.Client, timing: SendTiming.NextTick);
         }
 
         _prevShardSnapshot = snapshot;

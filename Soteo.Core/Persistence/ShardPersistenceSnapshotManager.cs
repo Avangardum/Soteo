@@ -6,7 +6,7 @@ public sealed class ShardPersistenceSnapshotManager
 (
     IEntitySnapshotManager entitySnapshotManager,
     ICurrentTickRepository tickRepo,
-    IFromGameplayPacketSender packetSender
+    IPacketSender packetSender
 ) : IShardPersistenceSnapshotManager
 {
     public event Action SnapshotReplicated = delegate { };

@@ -6,7 +6,7 @@ public sealed class CampaignServerSpawnCharacterPacketHandler
 (
     IUserRepository userRepo,
     IPlayerCharacterTrackerRepository trackerRepo,
-    IFromCampaignServerPacketSender packetSender
+    IPacketSender packetSender
 ) : PacketHandler<SpawnCharacterPacket>
 {
     protected override void Handle(SpawnCharacterPacket packet, Guid senderId)

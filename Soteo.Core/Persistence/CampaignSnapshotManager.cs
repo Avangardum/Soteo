@@ -4,7 +4,7 @@ namespace Soteo.Core.Persistence;
 
 public sealed class CampaignSnapshotManager
 (
-    IFromCampaignServerPacketSender packetSender,
+    IPacketSender packetSender,
     IUserRepository userRepo,
     IPlayerCharacterTrackerRepository trackerRepo,
     TimeProvider timeProvider,
@@ -65,7 +65,7 @@ public sealed class CampaignSnapshotManager
         foreach (UserSnapshot userSnapshot in campaignServerSnapshot.Users.Values)
             if (userSnapshot.IsShard)
                 _shardSnapshotTcs[userSnapshot.Id] = new TaskCompletionSource<ShardSnapshot>();
-        packetSender.BroadcastToShardServers(new ShardSnapshotRequestPacket());
+        packetSender.Send(new ShardSnapshotRequestPacket(), [Side.ShardServer]);
         Task timeout = Task.Delay(TimeSpan.FromSeconds(ShardServerResponseTimeout), timeProvider);
         Task completedTask =
             await Task.WhenAny(timeout, Task.WhenAll(_shardSnapshotTcs.Values.Select(it => it.Task)));
@@ -103,7 +103,7 @@ public sealed class CampaignSnapshotManager
             {
                 _shardSnapshotReplicatedTcs[shardId] = new TaskCompletionSource();
                 var packet = new ShardSnapshotPacket { Snapshot = shardSnapshot };
-                packetSender.SendTo(packet, shardId);
+                packetSender.Send(packet, shardId);
             }
 
             Task timeout = Task.Delay(TimeSpan.FromSeconds(ShardServerResponseTimeout), timeProvider);

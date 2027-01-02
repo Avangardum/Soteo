@@ -3,7 +3,7 @@ namespace Soteo.Core.Campaign;
 /// <inheritdoc/>
 public sealed class SynchronizedCampaignStateRepository : ISynchronizedCampaignStateRepository
 {
-    private readonly IFromCampaignServerPacketSender _packetSender;
+    private readonly IPacketSender _packetSender;
 
     private bool _isChanged;
     private readonly HashSet<Guid> _valueRequesterIds = [];
@@ -11,7 +11,7 @@ public sealed class SynchronizedCampaignStateRepository : ISynchronizedCampaignS
     public SynchronizedCampaignStateRepository
     (
         IProcessPublisher processPublisher,
-        IFromCampaignServerPacketSender packetSender,
+        IPacketSender packetSender,
         IConnectionNotifier connectionNotifier
     )
     {
@@ -39,9 +39,9 @@ public sealed class SynchronizedCampaignStateRepository : ISynchronizedCampaignS
     private void Tick()
     {
         if (_isChanged)
-            _packetSender.BroadcastToAll(new SynchronizedCampaignStatePacket(Value));
+            _packetSender.Send(new SynchronizedCampaignStatePacket(Value), [Side.ShardServer, Side.Client]);
         else if (_valueRequesterIds.Any())
-            _packetSender.SendTo(new SynchronizedCampaignStatePacket(Value), _valueRequesterIds);
+            _packetSender.Send(new SynchronizedCampaignStatePacket(Value), _valueRequesterIds);
         _isChanged = false;
         _valueRequesterIds.Clear();
     }

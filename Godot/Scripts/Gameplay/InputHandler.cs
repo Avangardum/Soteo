@@ -15,14 +15,14 @@ namespace Soteo.Main.Gameplay;
 
 public sealed partial class InputHandler : Node2D
 {
-    private readonly IFromGameplayPacketSender _packetSender;
+    private readonly IPacketSender _packetSender;
     private readonly IHud _hud;
     private readonly IEntityLocator _entityLocator;
     private readonly ICurrentCharacterIdRepository _currentCharIdRepo;
 
     public InputHandler
     (
-        IFromGameplayPacketSender packetSender,
+        IPacketSender packetSender,
         IHud hud,
         IEntityLocator entityLocator,
         ICurrentCharacterIdRepository currentCharIdRepo

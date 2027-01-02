@@ -337,7 +337,7 @@ public sealed class CampaignSnapshotManagerTests
         return (shard1Id, shard2Id, snapshot);
     }
 
-    private sealed class FakePacketSender(Func<CampaignSnapshotManager> sut) : IFromCampaignServerPacketSender
+    private sealed class FakePacketSender(Func<CampaignSnapshotManager> sut) : IPacketSender
     {
         public IDictionary<Guid, ShardSnapshot> ShardSnapshots { get; } =
             new Dictionary<Guid, ShardSnapshot>();
@@ -346,7 +346,13 @@ public sealed class CampaignSnapshotManagerTests
 
         public List<(Packet Packet, Guid ReceiverId)> SendHistory { get; } = [];
 
-        public void SendTo(Packet packet, params IEnumerable<Guid> receiverIds)
+        public void Send
+        (
+            Packet packet,
+            IEnumerable<Guid> receiverIds,
+            Channel channel = Channel.Reliable,
+            SendTiming timing = SendTiming.NextTick
+        )
         {
             foreach (Guid receiverId in receiverIds)
                 SendHistory.Add((packet, receiverId));
@@ -362,10 +368,16 @@ public sealed class CampaignSnapshotManagerTests
             }
         }
 
-        public void BroadcastToShardServers(Packet packet) => SendTo(packet, ShardSnapshots.Keys);
-        public void BroadcastToAll(Packet packet) => throw new NotSupportedException();
-        public void BroadcastToClients(Packet packet) => throw new NotSupportedException();
-        public void RelayFrom(RelayedPacket packet, Guid senderId) => throw new NotSupportedException();
+        public void Send
+        (
+            Packet packet,
+            IEnumerable<Side> receiverSides,
+            Channel channel = Channel.Reliable,
+            SendTiming timing = SendTiming.NextTick
+        )
+        {
+            throw new NotSupportedException();
+        }
     }
 
     private sealed class FakeConsistencyValidator : ICampaignSnapshotCrossServerConsistencyValidator

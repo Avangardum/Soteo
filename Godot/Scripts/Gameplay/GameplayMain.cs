@@ -86,7 +86,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         );
         await _serverSnapshotReplicatedOrNoSnapshotConfirmedTcs.Task;
         await _synchronizedCampaignStateInitializedTcs.Task;
-        _rootServiceProvider.GetRequiredService<IFromGameplayPacketSender>()
+        _rootServiceProvider.GetRequiredService<IPacketSender>()
             .Send(new ShardServerLocalInitDonePacket(), Const.SingleplayerCampaignId);
         _logger.Required().LogInformation("Local initializing done, waiting for others");
         await _campaignInitializedTcs.Task;
@@ -138,11 +138,12 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddAlias<IPauseRepository, SynchronizedCampaignStatePuppetRepository>();
         services.AddSingleton<SceneTreePauser>();
         services.AddSingleton<ICrossInventoryHelper, CrossInventoryHelper>();
-        services.AddSingleton<IFromGameplayPacketSender>(_ => _webRtcGameplayCommunicator.Required());
-        services.AddSingleton<IWebrtcPacketReceiver>(_ => _webRtcGameplayCommunicator.Required());
-        services.AddSingleton<INetworkDebugger>(_ => _webRtcGameplayCommunicator.Required());
-        services.AddSingleton<IConnectionNotifier>(_ => _webRtcGameplayCommunicator.Required());
-        services.AddSingleton<IShardServerConnector>(_ => _webRtcGameplayCommunicator.Required());
+        services.AddSingleton<WebRtcCommunicator>(_ => _webRtcGameplayCommunicator.Required());
+        services.AddAlias<IPacketSender, WebRtcCommunicator>();
+        services.AddAlias<IWebrtcPacketReceiver, WebRtcCommunicator>();
+        services.AddAlias<INetworkDebugger, WebRtcCommunicator>();
+        services.AddAlias<IConnectionNotifier, WebRtcCommunicator>();
+        services.AddAlias<IShardServerConnector, WebRtcCommunicator>();
         services.AddSingleton<IPacketChunkCollector, PacketChunkCollector>();
         services.AddSingleton<IPacketChunker, PacketChunker>();
         services.AddSingleton<ProcessObserver>();

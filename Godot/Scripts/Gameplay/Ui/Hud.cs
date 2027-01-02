@@ -35,7 +35,7 @@ public sealed class Hud : IHud
     private readonly IPalette _palette;
     private readonly ITooltip _tooltip;
     private readonly ILocalizer _localizer;
-    private readonly IFromGameplayPacketSender _packetSender;
+    private readonly IPacketSender _packetSender;
     private readonly ISynchronizedCampaignStatePuppetRepository _syncCampaignStateRepo;
     private readonly IVisibleShardIdRepository _visibleShardIdRepo;
     private readonly ProcessOptions _processOptions;
@@ -67,7 +67,7 @@ public sealed class Hud : IHud
         IPalette palette,
         ITooltip tooltip,
         ILocalizer localizer,
-        IFromGameplayPacketSender packetSender,
+        IPacketSender packetSender,
         ISynchronizedCampaignStatePuppetRepository syncCampaignStateRepo,
         IVisibleShardIdRepository visibleShardIdRepo,
         ProcessOptions processOptions,

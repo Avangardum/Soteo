@@ -7,7 +7,7 @@ namespace Soteo.Core.PacketHandlers.Gameplay;
 public sealed class GameplayShardSnapshotRequestPacketHandler
 (
     IShardSynchronizationServer synchronizationServer,
-    IFromGameplayPacketSender packetSender,
+    IPacketSender packetSender,
     IShardPersistenceSnapshotManager shardPersistenceSnapshotManager
 ) : PacketHandler<ShardSnapshotRequestPacket>
 {

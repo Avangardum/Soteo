@@ -12,7 +12,7 @@ public sealed class ShardSynchronizationClient : IShardSynchronizationClient, ID
     private readonly IEntitySnapshotManager _entitySnapshotManager;
     private readonly IShard _shard;
     private readonly INetworkDebugger _networkDebugger;
-    private readonly IFromGameplayPacketSender _packetSender;
+    private readonly IPacketSender _packetSender;
     private readonly IDisposable _processSubscription;
 
     private SynchronizationData _syncData = new();
@@ -22,7 +22,7 @@ public sealed class ShardSynchronizationClient : IShardSynchronizationClient, ID
         IEntitySnapshotManager entitySnapshotManager,
         IShard shard,
         INetworkDebugger networkDebugger,
-        IFromGameplayPacketSender packetSender,
+        IPacketSender packetSender,
         IProcessPublisher processPublisher
     )
     {

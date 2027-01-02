@@ -1,6 +1,6 @@
 namespace Soteo.Main.Gameplay.Communicators;
 
-public interface IShardServerConnector
+public interface IShardServerConnector // todo rename
 {
     void ConnectToPeer(Guid id);
 }

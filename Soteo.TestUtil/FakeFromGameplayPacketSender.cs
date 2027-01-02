@@ -4,12 +4,18 @@ using Soteo.Core.Packets;
 
 namespace Soteo.TestUtil;
 
-public sealed class FakeFromGameplayPacketSender : IFromGameplayPacketSender
+public sealed class FakeFromGameplayPacketSender : IPacketSender // todo rename
 {
     private readonly Dictionary<Guid, List<Packet>> _personalPackets = [];
     private readonly List<Packet> _broadcastPackets = [];
 
-    public void Send(Packet packet, IReadOnlyList<Guid> receiverIds, bool reliable = true, bool deferToNextTick = false)
+    public void Send
+    (
+        Packet packet,
+        IEnumerable<Guid> receiverIds,
+        Channel channel = Channel.Reliable,
+        SendTiming timing = SendTiming.NextTick
+    )
     {
         foreach (Guid id in receiverIds)
         {
@@ -19,8 +25,16 @@ public sealed class FakeFromGameplayPacketSender : IFromGameplayPacketSender
         }
     }
 
-    public void Broadcast(Packet packet, bool reliable = true, bool deferToNextTick = false, Side? toSide = null) =>
-        _broadcastPackets.Add(packet);
+    public void Send
+    (
+        Packet packet,
+        IEnumerable<Side> receiverSides,
+        Channel channel = Channel.Reliable,
+        SendTiming timing = SendTiming.NextTick
+    )
+    {
+        throw new NotSupportedException();
+    }
 
     public IReadOnlyList<Packet> PacketsSentTo(Guid id)
     {

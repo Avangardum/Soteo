@@ -16,7 +16,7 @@ public sealed class Services
     }
 
     public IEntityManager EntityManager => _serviceProvider.GetRequiredService<IEntityManager>();
-    public IFromGameplayPacketSender PacketSender => _serviceProvider.GetRequiredService<IFromGameplayPacketSender>();
+    public IPacketSender PacketSender => _serviceProvider.GetRequiredService<IPacketSender>();
     public ICrossInventoryHelper CrossInventoryHelper => _serviceProvider.GetRequiredService<ICrossInventoryHelper>();
     public ShardSnapshotArchive ShardSnapshotArchive => _serviceProvider.GetRequiredService<ShardSnapshotArchive>();
     public ICurrentTickRepository CurrentTickRepository =>

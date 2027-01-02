@@ -58,7 +58,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         await TryLoadSnapshotAsync();
 
         await WaitForShardServersLocalInit();
-        _communicator.Required().BroadcastToShardServers(new CampaignInitializedPacket());
+        _communicator.Required().Send(new CampaignInitializedPacket(), [Side.ShardServer]);
         _initRepo.Required().IsInitialized = true;
 
         const int initialPauseDuration = 10;
@@ -100,7 +100,7 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         else
         {
             _logger.Required().LogInformation("Starting a new campaign");
-            _communicator.Required().BroadcastToShardServers(new NoInitialShardSnapshotPacket());
+            _communicator.Required().Send(new NoInitialShardSnapshotPacket(), [Side.ShardServer]);
         }
     }
 
@@ -153,10 +153,9 @@ public sealed partial class CampaignServerMain : Node, ICampaignServerInitPacket
         services.AddSingleton<IPacketHandler, CampaignServerRoutingPacketHandler>();
         services.AddSingleton<IPacketSerializer, RoutingPacketSerializer>();
         services.AddSingleton<WebRtcCommunicator>(_ => _communicator.Required());
-        services.AddAlias<IFromCampaignServerCommunicator, WebRtcCommunicator>();
+        services.AddAlias<IPacketSender, WebRtcCommunicator>();
         services.AddAlias<IWebrtcPacketReceiver, WebRtcCommunicator>();
-        services.AddAlias<IFromCampaignServerPacketSender, IFromCampaignServerCommunicator>();
-        services.AddAlias<IConnectionNotifier, IFromCampaignServerCommunicator>();
+        services.AddAlias<IConnectionNotifier, WebRtcCommunicator>();
         services.AddSingleton<SerializationHelper, SerializationHelper>();
         services.AddSingleton(typeLocator);
         services.AddSingleton<CampaignSnapshotManager>();
