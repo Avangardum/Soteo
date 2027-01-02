@@ -10,8 +10,13 @@ public sealed class SingleplayerChallengeLauncher
     ILogger<SingleplayerChallengeLauncher> logger
 )
 {
+    private bool _isRunning;
+
     public void Launch()
     {
+        if (_isRunning) throw new InvalidOperationException("Another challenge is already running.");
+        _isRunning = true;
+
         CommandTask<CommandResult> clientTask = Cli.Wrap(OS.GetExecutablePath())
             .WithArguments
             (
@@ -64,5 +69,9 @@ public sealed class SingleplayerChallengeLauncher
             .ExecuteAsync();
         campaignServerTask.Task.CollectException();
         logger.LogInformation("Campaign server started with PID {PID}", campaignServerTask.ProcessId);
+
+        Task.WhenAll(clientTask, campaignServerTask, shardServerTask)
+            .ContinueWithinContext(() => _isRunning = false)
+            .CollectException();
     }
 }
