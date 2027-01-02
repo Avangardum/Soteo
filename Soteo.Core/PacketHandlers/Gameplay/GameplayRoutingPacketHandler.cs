@@ -4,14 +4,14 @@ public sealed class GameplayRoutingPacketHandler
 (
     IServiceProvider rootServiceProvider,
     IShardServiceProviders shardServiceProviders,
-    ICurrentUserIdRepository currentUserIdRepository,
+    ProcessOptions processOptions,
     SideOptions sideOptions
 ) : IPacketHandler
 {
     public async Task HandleAsync(Packet packet, Guid senderId)
     {
         IServiceProvider? serviceProvider =
-            sideOptions.Side == Side.ShardServer ? shardServiceProviders[currentUserIdRepository.Id.Required()] :
+            sideOptions.Side == Side.ShardServer ? shardServiceProviders[processOptions.ProcessGuid] :
             senderId == Const.SingleplayerCampaignId || senderId == Const.LauncherId ? rootServiceProvider :
             shardServiceProviders.GetValueOrDefault(senderId);
         if (serviceProvider == null) return;

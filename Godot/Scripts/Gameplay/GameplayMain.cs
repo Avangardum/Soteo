@@ -71,7 +71,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
 
     private async Task ServerInitAsync()
     {
-        LoadShard(_rootServiceProvider.Required().GetRequiredService<ICurrentUserIdRepository>().Id.Required());
+        LoadShard(_rootServiceProvider.Required().GetRequiredService<ProcessOptions>().ProcessGuid);
         Guid shardId = _rootServiceProvider.GetRequiredService<ShardOptions>().ShardId;
         _rootServiceProvider = _shardServiceScopes[shardId].ServiceProvider;
         _rootServiceProvider.GetRequiredService<IShardPersistenceSnapshotManager>().SnapshotReplicated +=
@@ -115,7 +115,6 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddSingleton<IGameplayInitPacketReceiver>(this);
         services.AddSingleton(GetTree());
         services.AddSingleton<IShardServiceProviders>(new ShardServiceProviders(_shardServiceScopes));
-        services.AddSingleton<ICurrentUserIdRepository, CurrentUserIdRepository>();
         services.AddSingleton<IPacketHandler, GameplayRoutingPacketHandler>();
         services.AddSingleton<IPacketSerializer, RoutingPacketSerializer>();
         services.AddSingleton<IEntityNodePool, EntityNodePool>();

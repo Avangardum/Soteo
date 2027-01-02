@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Soteo.Core;
 using Soteo.Core.Campaign;
 using Soteo.Core.Client;
 using Soteo.Core.Commands;
@@ -37,7 +38,7 @@ public sealed class Hud : IHud
     private readonly IFromGameplayPacketSender _packetSender;
     private readonly ISynchronizedCampaignStatePuppetRepository _syncCampaignStateRepo;
     private readonly IVisibleShardIdRepository _visibleShardIdRepo;
-    private readonly ICurrentUserIdRepository _currentUserIdRepo;
+    private readonly ProcessOptions _processOptions;
     private readonly ICrossInventoryHelper _crossInventoryHelper;
 
     private bool _isDragging;
@@ -69,7 +70,7 @@ public sealed class Hud : IHud
         IFromGameplayPacketSender packetSender,
         ISynchronizedCampaignStatePuppetRepository syncCampaignStateRepo,
         IVisibleShardIdRepository visibleShardIdRepo,
-        ICurrentUserIdRepository currentUserIdRepo,
+        ProcessOptions processOptions,
         ICrossInventoryHelper crossInventoryHelper
     )
     {
@@ -81,7 +82,7 @@ public sealed class Hud : IHud
         _packetSender = packetSender;
         _syncCampaignStateRepo = syncCampaignStateRepo;
         _visibleShardIdRepo = visibleShardIdRepo;
-        _currentUserIdRepo = currentUserIdRepo;
+        _processOptions = processOptions;
         _crossInventoryHelper = crossInventoryHelper;
 
         node.Hud = this;
@@ -269,8 +270,7 @@ public sealed class Hud : IHud
             _syncCampaignStateRepo.State.IsPaused ||
             _isCancelingItemStackDrag ||
             SelectedUnit == null ||
-            _currentUserIdRepo.Id == null ||
-            !SelectedUnit.ControllingPlayerIds.Contains(_currentUserIdRepo.Id.Value) ||
+            !SelectedUnit.ControllingPlayerIds.Contains(_processOptions.ProcessGuid) ||
             _visibleShardIdRepo.Id == null
         )
         {
