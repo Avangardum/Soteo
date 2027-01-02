@@ -298,7 +298,7 @@ public sealed partial class WebRtcCommunicator :
         Packet packet,
         IEnumerable<Guid> receiverIds,
         Channel channel = Channel.Reliable,
-        SendTiming timing = SendTiming.NextTick
+        SendTiming timing = SendTiming.Immediate
     )
     {
         // There is an undocumented packet size limit, so large packets are chunked.
@@ -346,7 +346,7 @@ public sealed partial class WebRtcCommunicator :
         Packet packet,
         IEnumerable<Side> receiverSides,
         Channel channel = Channel.Reliable,
-        SendTiming timing = SendTiming.NextTick
+        SendTiming timing = SendTiming.Immediate
     )
     {
         IEnumerable<Guid> receiverIds = _connectedPeerIds.Where(it => receiverSides.Contains(Side.FromProcessGuid(it)));

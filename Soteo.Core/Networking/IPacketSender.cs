@@ -7,7 +7,7 @@ public interface IPacketSender
         Packet packet,
         Guid receiverId,
         Channel channel = Channel.Reliable,
-        SendTiming timing = SendTiming.NextTick
+        SendTiming timing = SendTiming.Immediate
     )
     {
         Send(packet, [receiverId], channel, timing);
@@ -18,7 +18,7 @@ public interface IPacketSender
         Packet packet,
         IEnumerable<Guid> receiverIds,
         Channel channel = Channel.Reliable,
-        SendTiming timing = SendTiming.NextTick
+        SendTiming timing = SendTiming.Immediate
     );
 
     void Send
@@ -26,7 +26,7 @@ public interface IPacketSender
         Packet packet,
         Side receiverSide,
         Channel channel = Channel.Reliable,
-        SendTiming timing = SendTiming.NextTick
+        SendTiming timing = SendTiming.Immediate
     )
     {
         Send(packet, [receiverSide], channel, timing);
@@ -37,7 +37,7 @@ public interface IPacketSender
         Packet packet,
         IEnumerable<Side> receiverSides,
         Channel channel = Channel.Reliable,
-        SendTiming timing = SendTiming.NextTick
+        SendTiming timing = SendTiming.Immediate
     );
 
     void RelayFrom(RelayedPacket packet, Guid senderId)

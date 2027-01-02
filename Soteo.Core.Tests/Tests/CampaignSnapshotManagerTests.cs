@@ -351,7 +351,7 @@ public sealed class CampaignSnapshotManagerTests
             Packet packet,
             IEnumerable<Guid> receiverIds,
             Channel channel = Channel.Reliable,
-            SendTiming timing = SendTiming.NextTick
+            SendTiming timing = SendTiming.Immediate
         )
         {
             foreach (Guid receiverId in receiverIds)
@@ -373,7 +373,7 @@ public sealed class CampaignSnapshotManagerTests
             Packet packet,
             IEnumerable<Side> receiverSides,
             Channel channel = Channel.Reliable,
-            SendTiming timing = SendTiming.NextTick
+            SendTiming timing = SendTiming.Immediate
         )
         {
             Send(packet, ShardSnapshots.Keys, channel, timing);
