@@ -1,11 +1,13 @@
 using CliWrap;
+using Microsoft.Extensions.Logging;
 using Soteo.Core;
 
 namespace Soteo.Main.Launcher;
 
 public sealed class SingleplayerChallengeLauncher
 (
-    WebSocketFromLauncherToLocalProcessCommunicator fromLauncherToLocalProcessCommunicator
+    WebSocketFromLauncherToLocalProcessCommunicator fromLauncherToLocalProcessCommunicator,
+    ILogger<SingleplayerChallengeLauncher> logger
 )
 {
     public void Launch()
@@ -23,10 +25,11 @@ public sealed class SingleplayerChallengeLauncher
             )
             .WithOutputPipedToConsole("Client")
             .WithValidation(CommandResultValidation.None)
-            .ExecuteAsync()
-            .Also(it => it.Task.CollectException());
+            .ExecuteAsync();
+        clientTask.Task.CollectException();
+        logger.LogInformation("Client started with PID {PID}", clientTask.ProcessId);
 
-        Cli.Wrap(OS.GetExecutablePath())
+        CommandTask<CommandResult> shardServerTask = Cli.Wrap(OS.GetExecutablePath())
             .WithArguments
             (
                 [
@@ -40,10 +43,11 @@ public sealed class SingleplayerChallengeLauncher
             )
             .WithOutputPipedToConsole("ShardServer")
             .WithValidation(CommandResultValidation.None)
-            .ExecuteAsync()
-            .Task.CollectException();
+            .ExecuteAsync();
+        shardServerTask.Task.CollectException();
+        logger.LogInformation("Shard server started with PID {PID}", shardServerTask.ProcessId);
 
-        Cli.Wrap(OS.GetExecutablePath())
+        CommandTask<CommandResult> campaignServerTask = Cli.Wrap(OS.GetExecutablePath())
             .WithArguments
             (
                 [
@@ -57,7 +61,8 @@ public sealed class SingleplayerChallengeLauncher
             )
             .WithOutputPipedToConsole("CampaignServer")
             .WithValidation(CommandResultValidation.None)
-            .ExecuteAsync()
-            .Task.CollectException();
+            .ExecuteAsync();
+        campaignServerTask.Task.CollectException();
+        logger.LogInformation("Campaign server started with PID {PID}", campaignServerTask.ProcessId);
     }
 }

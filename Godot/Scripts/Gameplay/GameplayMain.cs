@@ -63,7 +63,6 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         GetNodes();
         CreateSingletonNodes();
         CreateSingletonServices();
-        _logger.Required().LogInformation($"Started with PID {Process.GetCurrentProcess().Id}"); // todo do the same on campaign server
 
         if (Config.Side == Side.ShardServer)
             await ServerInitAsync();
