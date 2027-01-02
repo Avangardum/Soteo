@@ -8,7 +8,7 @@ namespace Soteo.Main.Gameplay.Communicators;
 
 public sealed partial class WebRtcCommunicator :
     Node,
-    IShardServerConnector,
+    IProcessConnector,
     IPacketSender,
     IConnectionNotifier,
     IWebrtcPacketReceiver,
@@ -105,7 +105,7 @@ public sealed partial class WebRtcCommunicator :
         _didPollThisFrame = true;
 
         if (_sideOptions.Side != Side.CampaignServer)
-            ConnectToPeer(Const.SingleplayerCampaignId);
+            ConnectToProcess(Const.SingleplayerCampaignId);
 
         foreach
         (
@@ -239,7 +239,7 @@ public sealed partial class WebRtcCommunicator :
         }
     }
 
-    public void ConnectToPeer(Guid id)
+    public void ConnectToProcess(Guid id)
     {
         if (_peerConnectionsAndChannels.ContainsKey(id)) return;
         WebRtcPeerConnection connection = CreateConnection(id);

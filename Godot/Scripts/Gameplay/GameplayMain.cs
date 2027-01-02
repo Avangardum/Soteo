@@ -143,7 +143,7 @@ public sealed partial class GameplayMain : Node2D, IShardLoader, IGameplayInitPa
         services.AddAlias<IWebrtcPacketReceiver, WebRtcCommunicator>();
         services.AddAlias<INetworkDebugger, WebRtcCommunicator>();
         services.AddAlias<IConnectionNotifier, WebRtcCommunicator>();
-        services.AddAlias<IShardServerConnector, WebRtcCommunicator>();
+        services.AddAlias<IProcessConnector, WebRtcCommunicator>();
         services.AddSingleton<IPacketChunkCollector, PacketChunkCollector>();
         services.AddSingleton<IPacketChunker, PacketChunker>();
         services.AddSingleton<ProcessObserver>();

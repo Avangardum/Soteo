@@ -9,7 +9,7 @@ public sealed class ShardSynchronizationServerTests
     private readonly ShardSynchronizationServer _sut;
     private readonly CurrentTickRepository _tickRepo;
     private readonly FakePauseRepo _pauseRepo;
-    private readonly FakeFromGameplayPacketSender _packetSender;
+    private readonly FakePacketSender _packetSender;
     private readonly IEntitySnapshotManager _entitySnapshotManager;
 
     public ShardSynchronizationServerTests()
@@ -17,7 +17,7 @@ public sealed class ShardSynchronizationServerTests
         var processPublisher = Substitute.For<IProcessPublisher>();
         _tickRepo = new CurrentTickRepository(processPublisher);
         _entitySnapshotManager = Substitute.For<IEntitySnapshotManager>();
-        _packetSender = new FakeFromGameplayPacketSender();
+        _packetSender = new FakePacketSender();
         var connectionNotifier = Substitute.For<IConnectionNotifier>();
         var frameStopwatch = Substitute.For<IFrameStopwatch>();
         _pauseRepo = new FakePauseRepo();

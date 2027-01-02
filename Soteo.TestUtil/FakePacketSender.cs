@@ -4,7 +4,7 @@ using Soteo.Core.Packets;
 
 namespace Soteo.TestUtil;
 
-public sealed class FakeFromGameplayPacketSender : IPacketSender // todo rename
+public sealed class FakePacketSender : IPacketSender
 {
     private readonly Dictionary<Guid, List<Packet>> _personalPackets = [];
     private readonly Dictionary<Side, List<Packet>> _broadcastPackets = [];

@@ -8,7 +8,7 @@ namespace Soteo.Main.Gameplay.Ui;
 
 public sealed class CampaignScreen
 {
-    private readonly IShardServerConnector _shardServerConnector;
+    private readonly IProcessConnector _processConnector;
     private readonly IPacketSender _packetSender;
     private readonly IShardLoader _shardLoader;
     private readonly ICurrentCharacterIdRepository _currentCharIdRepo;
@@ -25,14 +25,14 @@ public sealed class CampaignScreen
     (
         CampaignScreenNode node,
         IInitializationRepository initRepo,
-        IShardServerConnector shardServerConnector,
+        IProcessConnector processConnector,
         IPacketSender packetSender,
         IShardLoader shardLoader,
         ICurrentCharacterIdRepository currentCharIdRepo,
         IVisibleShardIdRepository visibleShardIdRepo
     )
     {
-        _shardServerConnector = shardServerConnector;
+        _processConnector = processConnector;
         _packetSender = packetSender;
         _shardLoader = shardLoader;
         _currentCharIdRepo = currentCharIdRepo;
@@ -85,7 +85,7 @@ public sealed class CampaignScreen
             Const.SingleplayerCampaignId
         );
 
-        _shardServerConnector.ConnectToPeer(_selectedShardId.Value);
+        _processConnector.ConnectToProcess(_selectedShardId.Value);
         _shardLoader.LoadShard(_selectedShardId.Value);
         _currentCharIdRepo.Id = _selectedCharacterId;
         _visibleShardIdRepo.Id = _selectedShardId;
@@ -96,7 +96,7 @@ public sealed class CampaignScreen
     {
         if (_selectedShardId == null) return;
 
-        _shardServerConnector.ConnectToPeer(_selectedShardId.Value);
+        _processConnector.ConnectToProcess(_selectedShardId.Value);
         _shardLoader.LoadShard(_selectedShardId.Value);
         _visibleShardIdRepo.Id = _selectedShardId;
         _node.Visible = false;
