@@ -7,7 +7,7 @@ namespace Soteo.TestUtil;
 public sealed class FakeFromGameplayPacketSender : IPacketSender // todo rename
 {
     private readonly Dictionary<Guid, List<Packet>> _personalPackets = [];
-    private readonly List<Packet> _broadcastPackets = [];
+    private readonly Dictionary<Side, List<Packet>> _broadcastPackets = [];
 
     public void Send
     (
@@ -33,13 +33,20 @@ public sealed class FakeFromGameplayPacketSender : IPacketSender // todo rename
         SendTiming timing = SendTiming.NextTick
     )
     {
-        throw new NotSupportedException();
+        foreach (Side side in receiverSides)
+        {
+            if (!_broadcastPackets.ContainsKey(side))
+                _broadcastPackets[side] = [];
+            _broadcastPackets[side].Add(packet);
+        }
     }
 
-    public IReadOnlyList<Packet> PacketsSentTo(Guid id)
+    public IReadOnlyList<Packet> PacketsSentTo(Guid id, Side side)
     {
         if (!_personalPackets.ContainsKey(id))
             _personalPackets[id] = [];
-        return [.._personalPackets[id], .._broadcastPackets];
+        if (!_broadcastPackets.ContainsKey(side))
+            _broadcastPackets[side] = [];
+        return [.._personalPackets[id], .._broadcastPackets[side]];
     }
 }

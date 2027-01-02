@@ -376,7 +376,7 @@ public sealed class CampaignSnapshotManagerTests
             SendTiming timing = SendTiming.NextTick
         )
         {
-            throw new NotSupportedException();
+            Send(packet, ShardSnapshots.Keys, channel, timing);
         }
     }
 

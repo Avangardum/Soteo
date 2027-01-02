@@ -53,8 +53,10 @@ public sealed class ShardSynchronizationServerTests
         _sut.ReceiveSnapshotRequest(player2Id);
         _sut.Tick();
 
-        _packetSender.PacketsSentTo(player1Id).OfType<ShardSnapshotPacket>().Single().Snapshot.Tick.Should().Be(100);
-        _packetSender.PacketsSentTo(player2Id).OfType<ShardSnapshotPacket>().Single().Snapshot.Tick.Should().Be(101);
+        _packetSender.PacketsSentTo(player1Id, Side.Client).OfType<ShardSnapshotPacket>().Single()
+            .Snapshot.Tick.Should().Be(100);
+        _packetSender.PacketsSentTo(player2Id, Side.Client).OfType<ShardSnapshotPacket>().Single()
+            .Snapshot.Tick.Should().Be(101);
     }
 
     [Fact]
@@ -99,9 +101,9 @@ public sealed class ShardSynchronizationServerTests
         _sut.Tick();
 
         // Assert
-        var player1Packet = _packetSender.PacketsSentTo(player1Id).OfType<ShardSnapshotPacket>().Single();
-        var player2Packet = _packetSender.PacketsSentTo(player2Id).OfType<ShardSnapshotPacket>().Single();
-        var player3Packet = _packetSender.PacketsSentTo(player3Id).OfType<ShardSnapshotPacket>().Single();
+        var player1Packet = _packetSender.PacketsSentTo(player1Id, Side.Client).OfType<ShardSnapshotPacket>().Single();
+        var player2Packet = _packetSender.PacketsSentTo(player2Id, Side.Client).OfType<ShardSnapshotPacket>().Single();
+        var player3Packet = _packetSender.PacketsSentTo(player3Id, Side.Client).OfType<ShardSnapshotPacket>().Single();
         var theOnePacket = new [] { player1Packet, player2Packet, player3Packet }.Distinct().Single();
         theOnePacket.Snapshot.Tick.Should().Be(100);
     }
@@ -124,8 +126,8 @@ public sealed class ShardSynchronizationServerTests
         _sut.Tick();
 
         // Assert
-        var player1Packet = _packetSender.PacketsSentTo(player1Id).OfType<ShardSnapshotPacket>().Single();
-        var player2Packet = _packetSender.PacketsSentTo(player2Id).OfType<ShardSnapshotPacket>().Single();
+        var player1Packet = _packetSender.PacketsSentTo(player1Id, Side.Client).OfType<ShardSnapshotPacket>().Single();
+        var player2Packet = _packetSender.PacketsSentTo(player2Id, Side.Client).OfType<ShardSnapshotPacket>().Single();
         var theOnePacket = new [] { player1Packet, player2Packet }.Distinct().Single();
         theOnePacket.Snapshot.Tick.Should().Be(99);
         // Once again, ensure that only one snapshot per tick number 99 is created
