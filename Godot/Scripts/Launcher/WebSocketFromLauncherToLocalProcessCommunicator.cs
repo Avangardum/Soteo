@@ -85,8 +85,8 @@ public sealed class WebSocketFromLauncherToLocalProcessCommunicator
 
     private void HandlePacket(Packet packet, Guid senderId)
     {
-        if (packet is RelayedPacket relayedPacket)
-            SendTo(relayedPacket with { PeerId = senderId }, relayedPacket.PeerId);
+        if (packet is WebRtcSignalingPacket signalingPacket)
+            SendTo(signalingPacket with { PeerId = senderId }, signalingPacket.PeerId);
         else
             throw new InvalidOperationException($"Unknown packet type {packet.GetType()}");
     }
