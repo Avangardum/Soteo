@@ -6,7 +6,7 @@ public sealed record ProcessOptions
     /// Application layer ID of the current process (not an OS PID).
     /// Depending on a side, it can match player ID, campaign ID, shard ID.
     /// </summary>
-    public Guid ProcessGuid { get; init => field = Guid.EnsureNotEmpty(value, "ProcessGuid must be specified"); } // todo test
+    public Guid ProcessGuid { get; init => field = Guid.EnsureNotEmpty(value, "ProcessGuid must be specified"); }
 
     /// <summary>
     /// If not null, the process must exit when the process with this id exits.
